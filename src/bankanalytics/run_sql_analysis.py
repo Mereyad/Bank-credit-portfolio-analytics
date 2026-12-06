@@ -3,7 +3,7 @@
 For each file in sql/analysis/ the script executes all statements in order.
 Statements marked with a "-- name: <id>" comment are analytical queries:
 their results are saved to reports/sql_results/<id>.csv.
-It also draws the cohort retention heatmap to reports/figures/.
+It also draws the charts in reports/figures/ (cohort retention heatmap, RFM segments).
 
 Run:  python -m bankanalytics.run_sql_analysis
 """
@@ -65,6 +65,29 @@ def plot_retention_heatmap(matrix: pd.DataFrame) -> None:
     plt.close(fig)
 
 
+def plot_rfm_segments(segments: pd.DataFrame) -> None:
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    df = segments.sort_values("share_of_turnover_pct")
+    y = range(len(df))
+    fig, ax = plt.subplots(figsize=(10, 6))
+    ax.barh([i + 0.2 for i in y], df["share_of_clients_pct"].astype(float), height=0.4,
+            label="Share of clients, %", color="#9ecae1")
+    ax.barh([i - 0.2 for i in y], df["share_of_turnover_pct"].astype(float), height=0.4,
+            label="Share of card turnover (24 months), %", color="#08519c")
+    ax.set_yticks(list(y), df["rfm_segment"])
+    for i, (c, t) in enumerate(zip(df["share_of_clients_pct"], df["share_of_turnover_pct"])):
+        ax.text(float(c) + 0.5, i + 0.2, f"{float(c):.1f}", va="center", fontsize=8)
+        ax.text(float(t) + 0.5, i - 0.2, f"{float(t):.1f}", va="center", fontsize=8)
+    ax.set_xlabel("%")
+    ax.set_title("RFM segments: share of clients vs share of card turnover")
+    ax.legend(loc="lower right")
+    fig.tight_layout()
+    fig.savefig(FIGURES_DIR / "rfm_segments.png", dpi=120)
+    plt.close(fig)
+
+
 def main() -> None:
     t0 = time.time()
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -82,6 +105,9 @@ def main() -> None:
     if "cohort_retention_matrix" in all_results:
         plot_retention_heatmap(all_results["cohort_retention_matrix"])
         print("-> reports/figures/cohort_retention_heatmap.png")
+    if "rfm_segments" in all_results:
+        plot_rfm_segments(all_results["rfm_segments"])
+        print("-> reports/figures/rfm_segments.png")
     print(f"Done in {time.time() - t0:.0f} s")
 
 

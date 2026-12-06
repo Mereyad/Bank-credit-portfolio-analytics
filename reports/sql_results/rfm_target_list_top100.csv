@@ -1,0 +1,101 @@
+client_id,rfm_segment,rfm_code,recency_days,frequency_24m,monetary_24m,bank_segment,acquisition_channel
+114261,Can't Lose Them,155,274,309,2223011.96,Premium,Mobile app
+115612,Can't Lose Them,155,381,221,1408300.88,Premium,Branch
+102809,Can't Lose Them,155,371,198,1124432.99,Affluent,Salary project
+129599,At Risk,255,233,147,1044705.24,Premium,Mobile app
+139449,Can't Lose Them,145,379,51,988752.83,Affluent,Mobile app
+104448,At Risk,255,122,126,960764.74,Premium,Website
+118287,At Risk,255,189,167,940595.23,Affluent,POS partner
+135880,Can't Lose Them,155,381,119,933001.37,Premium,Website
+109663,Can't Lose Them,145,480,50,888953.70,Premium,Mobile app
+111128,At Risk,255,207,158,868236.87,Premium,Branch
+115760,Can't Lose Them,145,440,43,795076.75,Premium,Mobile app
+132590,At Risk,255,187,131,787918.82,Premium,Mobile app
+114298,At Risk,255,139,166,787155.46,Affluent,POS partner
+127779,At Risk,255,139,171,786476.77,Affluent,Branch
+117832,Can't Lose Them,155,282,87,775351.77,Premium,Mobile app
+118887,At Risk,255,131,166,772913.61,Affluent,Branch
+114245,At Risk,255,122,149,761303.48,Affluent,Mobile app
+121254,Can't Lose Them,155,388,117,747452.49,Premium,Website
+115131,At Risk,255,127,189,745127.43,Affluent,Branch
+136139,At Risk,255,173,103,696819.32,Premium,POS partner
+125017,At Risk,255,131,133,695167.22,Affluent,POS partner
+106471,Can't Lose Them,155,253,180,688267.04,Affluent,POS partner
+127834,At Risk,255,217,103,686094.73,Affluent,Website
+136637,At Risk,245,184,44,677704.66,Affluent,POS partner
+116069,At Risk,255,225,207,661524.67,Affluent,POS partner
+117244,At Risk,255,192,111,660844.42,Premium,Mobile app
+116600,At Risk,255,206,165,659897.89,Affluent,Website
+121837,At Risk,255,196,86,631303.04,Affluent,Mobile app
+137519,Can't Lose Them,155,322,202,630076.14,Affluent,Mobile app
+109359,Can't Lose Them,155,327,86,629082.79,Affluent,Branch
+126064,At Risk,255,174,111,627376.80,Affluent,Salary project
+129516,At Risk,255,123,76,623792.16,Affluent,POS partner
+133049,Can't Lose Them,155,337,86,619192.08,Affluent,Website
+112934,Can't Lose Them,155,454,98,618330.41,Premium,Mobile app
+113293,At Risk,255,162,83,608743.59,Premium,Mobile app
+109197,Can't Lose Them,155,475,95,591180.41,Premium,Branch
+138133,Can't Lose Them,155,263,124,586670.75,Affluent,Branch
+119240,At Risk,255,202,70,586018.56,Premium,Branch
+110090,At Risk,255,141,81,581954.57,Premium,Branch
+118965,Can't Lose Them,155,471,76,580481.55,Premium,Salary project
+105201,Can't Lose Them,155,443,119,572672.97,Affluent,Branch
+109877,At Risk,255,224,103,571232.93,Premium,Website
+126366,At Risk,255,213,97,564731.19,Affluent,Salary project
+112327,At Risk,255,131,124,561146.24,Affluent,Salary project
+136416,Can't Lose Them,155,298,109,557001.15,Premium,Branch
+109927,At Risk,255,122,119,551255.87,Affluent,Mobile app
+139616,Can't Lose Them,125,442,22,548126.31,Affluent,Mobile app
+100684,Can't Lose Them,155,354,64,518988.54,Premium,Mobile app
+118707,Can't Lose Them,155,345,76,518673.90,Affluent,Branch
+135534,At Risk,255,182,127,513691.21,Affluent,Mobile app
+129922,At Risk,255,216,161,512759.72,Affluent,Website
+134802,Can't Lose Them,135,272,25,507667.32,Affluent,Salary project
+120303,Can't Lose Them,155,318,108,507602.53,Affluent,Branch
+123322,Can't Lose Them,155,526,86,505789.32,Premium,Salary project
+121417,Can't Lose Them,155,460,96,504944.23,Affluent,POS partner
+122423,Can't Lose Them,155,364,153,504357.92,Affluent,Mobile app
+116705,At Risk,245,134,53,503952.51,Affluent,Website
+100534,At Risk,255,187,142,503305.24,Affluent,Branch
+128483,At Risk,255,219,99,502754.72,Affluent,Salary project
+115967,Can't Lose Them,155,300,135,500177.23,Affluent,Branch
+103217,Can't Lose Them,155,259,68,495488.95,Premium,Mobile app
+106970,At Risk,255,167,99,493144.89,Affluent,POS partner
+135430,At Risk,225,219,17,490477.39,Premium,Website
+108209,Can't Lose Them,155,284,93,489912.26,Affluent,Salary project
+130628,Can't Lose Them,155,300,101,488825.77,Affluent,POS partner
+139493,At Risk,255,227,121,485724.68,Affluent,Website
+118882,Can't Lose Them,155,304,119,485066.27,Affluent,Website
+138952,At Risk,255,179,99,483458.61,Affluent,Salary project
+105090,At Risk,255,123,128,482150.78,Affluent,Branch
+139076,Can't Lose Them,155,325,95,481948.47,Affluent,Branch
+127247,At Risk,255,139,135,476110.05,Affluent,Website
+136323,Can't Lose Them,155,326,99,474696.57,Affluent,Branch
+132903,At Risk,255,149,70,474409.38,Premium,Branch
+116636,At Risk,245,140,54,469969.30,Affluent,Mobile app
+121354,At Risk,255,217,73,469439.30,Affluent,Mobile app
+133480,Can't Lose Them,145,327,46,464991.96,Affluent,Branch
+123171,Can't Lose Them,155,328,81,461743.36,Affluent,Website
+129634,At Risk,255,208,114,460100.25,Affluent,Branch
+110430,At Risk,255,194,103,459337.94,Affluent,Salary project
+126548,Can't Lose Them,155,245,102,457895.99,Affluent,Mobile app
+137920,At Risk,255,148,129,455236.33,Affluent,Branch
+119364,Can't Lose Them,155,334,95,449583.37,Affluent,POS partner
+129503,Can't Lose Them,155,333,92,447466.03,Affluent,Mobile app
+125159,Can't Lose Them,155,291,76,446315.98,Premium,Branch
+109698,At Risk,255,152,112,445111.84,Affluent,POS partner
+127847,Can't Lose Them,155,304,144,444623.34,Mass,Branch
+100401,At Risk,255,192,103,435312.98,Affluent,POS partner
+108274,At Risk,255,221,60,434360.69,Mass,Website
+117055,At Risk,245,203,49,432994.49,Mass,POS partner
+123670,At Risk,255,168,65,426025.86,Premium,Branch
+109146,At Risk,255,150,145,424536.65,Affluent,Website
+127813,At Risk,255,205,113,421995.67,Affluent,Branch
+116087,Can't Lose Them,155,443,102,419779.72,Affluent,Salary project
+121768,Can't Lose Them,155,377,85,418646.84,Premium,Branch
+117515,At Risk,255,228,97,417468.67,Affluent,Branch
+117175,Can't Lose Them,145,590,49,412814.61,Premium,Mobile app
+115097,At Risk,255,169,100,411343.13,Affluent,Mobile app
+125852,Can't Lose Them,155,365,122,409125.61,Affluent,POS partner
+118905,At Risk,255,197,84,405293.54,Affluent,Branch
+122215,Can't Lose Them,155,326,132,404361.37,Affluent,Branch

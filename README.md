@@ -80,7 +80,7 @@ A small CSV sample to browse on GitHub: [data/sample](data/sample).
 - [x] **1. Repository and business questions.** Project structure, README, data generator, data dictionary
 - [x] **2. Loading into PostgreSQL.** Schema, keys, indexes, data profiling, cleaning and data quality checks
 - [x] **3. SQL analysis.** JOINs, window functions, cohorts and customer retention
-- [ ] **4. RFM segmentation** of clients by card activity
+- [x] **4. RFM segmentation** of clients by card activity
 - [ ] **5. Delinquency analysis** by segment, region, product and loan amount
 - [ ] **6. A/B test** of the marketing campaign: hypothesis testing, confidence intervals, test power
 - [ ] **7. Dashboards:** interactive Streamlit app and a Tableau Public / Power BI dashboard (KPIs, segments, portfolio)
@@ -104,9 +104,9 @@ A small CSV sample to browse on GitHub: [data/sample](data/sample).
 │   ├── raw/              # generated data (not stored in git, created by `make data`)
 │   ├── processed/        # cleaned data
 │   └── sample/           # small CSV sample
-├── docs/                 # data dictionary, database description, SQL analysis findings
+├── docs/                 # data dictionary, database, SQL analysis and RFM findings
 ├── sql/                  # schema, cleaning and data quality scripts
-│   └── analysis/         # stage 3: analytical SQL queries
+│   └── analysis/         # analytical SQL queries (stage 3: cohorts, stage 4: RFM)
 ├── src/bankanalytics/    # Python code: data generation, PostgreSQL loading, SQL runner
 ├── reports/
 │   ├── sql_results/      # results of every analytical query (CSV)
@@ -129,7 +129,7 @@ pytest                                     # data integrity checks
 
 docker compose up -d                       # start PostgreSQL (or install it locally)
 python -m bankanalytics.load_postgres      # load: raw → cleaning → core → checks (~1 minute)
-python -m bankanalytics.run_sql_analysis   # stage 3: run SQL analysis, save results (~10 seconds)
+python -m bankanalytics.run_sql_analysis   # stages 3-4: run SQL analysis and RFM, save results (~15 seconds)
 ```
 
 ## Database
@@ -175,6 +175,24 @@ Full findings: [docs/sql_analysis.md](docs/sql_analysis.md).
 - **Turnover is concentrated:** the top 10% of clients generate 37% of card turnover and the top 20% generate 55%.
 - **Credit policy tightened:** mortgage approval fell from ~30–40% (2019–2021) to ~14% (2024–2025),
   car loans from ~65% to ~45–48%, while average rates rose by 5–7 p.p. with the key rate.
+
+## RFM segmentation (stage 4)
+
+Every client gets Recency, Frequency and Monetary scores from card purchases over the last 24 months
+and one of 9 segments. The result is stored in `mart.client_rfm` for the dashboards.
+Method, segment rules and actions per segment: [docs/rfm_segmentation.md](docs/rfm_segmentation.md).
+
+![RFM segments](reports/figures/rfm_segments.png)
+
+**Key findings**
+- **Champions** (22% of clients) generate **65% of card turnover**.
+- **2,079 valuable clients are slipping away** (At Risk + Can't Lose Them): they spent 342M RUB
+  over 24 months, 11% of turnover. A top-100 call list is in
+  [`rfm_target_list_top100.csv`](reports/sql_results/rfm_target_list_top100.csv).
+- "Can't Lose Them" are the richest group (median income 102K RUB, 47% Affluent/Premium),
+  but only 23% receive their salary through the bank.
+- 35% of salary project clients are Champions vs 13–14% for website and POS partner clients.
+- Inactive card users default more often: 12.4% of loans of Lost clients reached 90+ days past due vs 7.7% for Champions.
 
 ## Conclusions and recommendations
 
