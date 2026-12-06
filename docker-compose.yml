@@ -1,0 +1,17 @@
+# PostgreSQL в Docker: альтернатива установке PostgreSQL на компьютер.
+# Запуск:  docker compose up -d      Остановка:  docker compose down
+services:
+  postgres:
+    image: postgres:16
+    container_name: bank_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: bank
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
