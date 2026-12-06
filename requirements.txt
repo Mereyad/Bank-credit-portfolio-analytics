@@ -1,0 +1,19 @@
+# Данные и анализ
+pandas>=2.2
+numpy>=1.26
+pyarrow>=15
+# Базы данных
+sqlalchemy>=2.0
+psycopg2-binary>=2.9
+# Статистика и A/B-тест
+scipy>=1.12
+statsmodels>=0.14
+# Визуализация, ноутбуки, дашборд
+matplotlib>=3.8
+seaborn>=0.13
+plotly>=5.20
+jupyter>=1.0
+streamlit>=1.35
+# Качество кода
+pytest>=8.0
+ruff>=0.4
