@@ -1,0 +1,5 @@
+rule,loans_declined,loans_declined_pct,volume_declined_pct,bad_rate_declined_pct,defaults_avoided_pct,bad_rate_now_pct,bad_rate_after_pct,net_loss_avoided_m_rub,net_loss_avoided_pct
+"1. POS/consumer loans, score < 600",2297,9.2,4.9,27.5,30.5,8.31,6.37,102.5,21.9
+"2. Mass, DTI > 50%, score < 650 (on top of rule 1)",1107,4.4,5.1,17.7,9.5,8.31,7.88,62.8,13.4
+3. Rules 1 + 2,3404,13.7,10.0,24.3,40.0,8.31,5.78,165.4,35.3
+"4. Mass, DTI > 50% (any score)",3191,12.8,17.2,14.2,21.9,8.31,7.44,125.0,26.6

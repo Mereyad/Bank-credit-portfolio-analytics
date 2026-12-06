@@ -27,7 +27,7 @@
 -- runs the analytical queries.
 -- =====================================================================
 
-DROP TABLE IF EXISTS mart.client_rfm;
+DROP TABLE IF EXISTS mart.client_rfm CASCADE;
 
 CREATE TABLE mart.client_rfm AS
 WITH purchases AS (

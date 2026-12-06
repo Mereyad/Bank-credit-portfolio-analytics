@@ -79,7 +79,7 @@ erDiagram
 ```
 
 There is also a calendar table `core.dim_calendar` (every day of 2019–2027 with year, quarter, month)
-for cohorts and for the Tableau / Power BI dashboard.
+for cohorts and for the Power BI dashboard.
 
 ## SQL scripts (`sql/` folder)
 
@@ -110,5 +110,3 @@ The source of every income value is stored in `core.clients.income_source`, so t
 
 Connection settings come from the `DATABASE_URL` environment variable
 (see `.env.example`). Default: `postgresql://postgres:postgres@localhost:5432/bank`.
-
-DBeaver or pgAdmin are convenient for browsing the tables.

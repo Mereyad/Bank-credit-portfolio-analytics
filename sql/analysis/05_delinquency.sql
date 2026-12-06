@@ -18,8 +18,8 @@
 --   mart.vintage_curves  cumulative 90+ default rate by issue quarter and month on book
 -- =====================================================================
 
-DROP TABLE IF EXISTS mart.vintage_curves;
-DROP TABLE IF EXISTS mart.loan_risk_base;
+DROP TABLE IF EXISTS mart.vintage_curves CASCADE;
+DROP TABLE IF EXISTS mart.loan_risk_base CASCADE;
 
 -- ---------- mart.loan_risk_base ---------------------------------------
 CREATE TABLE mart.loan_risk_base AS

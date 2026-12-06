@@ -1,6 +1,6 @@
 PY ?= python
 
-.PHONY: install data sample db-up db-load sql-analysis ab-test test lint
+.PHONY: install data sample db-up db-load sql-analysis ab-test export-dashboard dashboard test lint
 
 install:   ## install dependencies and the package
 	$(PY) -m pip install -r requirements.txt
@@ -24,8 +24,14 @@ sql-analysis:  ## stage 3: run SQL analysis, save results to reports/sql_results
 ab-test:   ## stage 6: A/B test statistics, results in reports/ab_test
 	$(PY) -m bankanalytics.ab_test
 
+export-dashboard:  ## stage 7: export dashboard data to dashboard/data
+	$(PY) -m bankanalytics.export_dashboard_data
+
+dashboard: ## stage 7: run the Streamlit app
+	$(PY) -m streamlit run dashboard/app.py
+
 test:
 	$(PY) -m pytest -q
 
 lint:
-	$(PY) -m ruff check src tests
+	$(PY) -m ruff check src tests dashboard

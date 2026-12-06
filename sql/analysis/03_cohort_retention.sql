@@ -17,8 +17,8 @@
 
 -- ---------- mart.client_monthly_activity -----------------------------
 -- One row per client per month with at least one transaction.
-DROP TABLE IF EXISTS mart.cohort_retention;
-DROP TABLE IF EXISTS mart.client_monthly_activity;
+DROP TABLE IF EXISTS mart.cohort_retention CASCADE;
+DROP TABLE IF EXISTS mart.client_monthly_activity CASCADE;
 
 CREATE TABLE mart.client_monthly_activity AS
 SELECT t.client_id,

@@ -115,7 +115,11 @@ Since 2019 the bank wrote off 630M RUB and recovered 158M RUB (25%). Net loss ra
 4.7% for POS loans, 4.4% for consumer loans, 4.2% for credit cards, but only 1.5% for car loans and 0.6%
 for mortgages thanks to collateral (50–68% recovery).
 
-## Where to tighten (input for stage 8)
+## Where to tighten
+
+The effect of these rules is back-tested in
+[`08_policy_simulation.sql`](../sql/analysis/08_policy_simulation.sql); final recommendations are in the
+[README](../README.md#conclusions-and-recommendations).
 
 1. **Raise the cut-off for POS and consumer loans to a bureau score of 600**, or require DTI below 35% for
    scores 550–599. These groups default at 20–32%.

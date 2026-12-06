@@ -4,7 +4,15 @@ An end-to-end data analytics portfolio project: from raw bank data to a PostgreS
 SQL analysis, customer segmentation, delinquency analysis, an A/B test, dashboards and
 business recommendations.
 
-> 🚧 Work in progress. Sections are added stage by stage (see "Project stages").
+## Executive summary
+
+| Question | Answer |
+|---|---|
+| Whom to retain? | **2,079 valuable clients are slipping away** (At Risk + Can't Lose Them, 342M RUB of card turnover in 24 months). Win them back first, and grow the salary project: its clients keep 75% after a year vs 53% for website and POS clients. |
+| Where to tighten? | **POS and consumer loans to borrowers with a bureau score below 600**: 9% of loans, 31% of defaults. Declining them would have cut the 12-month bad rate from 8.3% to 6.4% and avoided 22% of net losses while losing only 5% of volume. |
+| Roll out the card campaign? | **Yes, for Mass clients with a score of 600+ and DTI below 50%**: conversion +1.18 p.p. (5.19% → 6.37%, p = 0.006). Keep testing Affluent and Premium. |
+
+Details: [Conclusions and recommendations](#conclusions-and-recommendations).
 
 ## Business context
 
@@ -83,18 +91,18 @@ A small CSV sample to browse on GitHub: [data/sample](data/sample).
 - [x] **4. RFM segmentation** of clients by card activity
 - [x] **5. Delinquency analysis** by segment, region, product and loan amount
 - [x] **6. A/B test** of the marketing campaign: hypothesis testing, confidence intervals, test power
-- [ ] **7. Dashboards:** interactive Streamlit app and a Tableau Public / Power BI dashboard (KPIs, segments, portfolio)
-- [ ] **8. Conclusions and recommendations:** whom to retain, where to tighten, whether to roll out the campaign
+- [x] **7. Dashboards:** interactive Streamlit app and a Power BI dashboard (KPIs, segments, portfolio)
+- [x] **8. Conclusions and recommendations:** whom to retain, where to tighten, whether to roll out the campaign
 
 ## Tech stack
 
 | Task | Tools |
 |---|---|
 | Data generation and preparation | Python, pandas, NumPy |
-| Data warehouse and SQL analysis | PostgreSQL 16 (Docker or local install) |
+| Data warehouse and SQL analysis | PostgreSQL 16 |
 | Analysis and visualization | Python (pandas, Matplotlib, Seaborn, Plotly), Jupyter |
 | Statistics and A/B testing | SciPy, statsmodels |
-| Dashboards | Streamlit, Tableau Public / Power BI |
+| Dashboards | Streamlit, Plotly, Power BI |
 | Code quality | pytest, ruff, GitHub Actions |
 
 ## Repository structure
@@ -104,9 +112,10 @@ A small CSV sample to browse on GitHub: [data/sample](data/sample).
 │   ├── raw/              # generated data (not stored in git, created by `make data`)
 │   ├── processed/        # cleaned data
 │   └── sample/           # small CSV sample
-├── docs/                 # data dictionary, database, findings of every stage
+├── dashboard/            # Streamlit app (app.py) and CSV extracts for Streamlit and Power BI (data/)
+├── docs/                 # data dictionary, database, findings of every stage, Power BI guide
 ├── sql/                  # schema, cleaning and data quality scripts
-│   └── analysis/         # analytical SQL (stage 3: cohorts, 4: RFM, 5: delinquency)
+│   └── analysis/         # analytical SQL (3: cohorts, 4: RFM, 5: delinquency, 6: A/B, 7: dashboard views, 8: policy back-test)
 ├── src/bankanalytics/    # Python code: data generation, PostgreSQL loading, SQL runner, A/B test
 ├── reports/
 │   ├── sql_results/      # results of every analytical query (CSV)
@@ -128,10 +137,12 @@ pip install -e .
 python -m bankanalytics.generate_data      # create data in data/raw (~10 seconds)
 pytest                                     # data integrity checks
 
-docker compose up -d                       # start PostgreSQL (or install it locally)
+docker compose up -d                       # start PostgreSQL in Docker
 python -m bankanalytics.load_postgres      # load: raw → cleaning → core → checks (~1 minute)
 python -m bankanalytics.run_sql_analysis   # stages 3-5: run all SQL analysis, save results and charts (~20 seconds)
 python -m bankanalytics.ab_test            # stage 6: A/B test statistics
+python -m bankanalytics.export_dashboard_data  # stage 7: export data for the dashboards
+streamlit run dashboard/app.py             # stage 7: open the interactive dashboard
 ```
 
 ## Database
@@ -240,6 +251,102 @@ Full report: [docs/ab_test.md](docs/ab_test.md).
 - **Recommendation:** roll out to Mass clients with a bureau score of 600+ and DTI below 50%
   (see stage 5); keep testing Affluent and Premium with a larger sample.
 
+## Dashboards (stage 7)
+
+**Streamlit app** (`dashboard/app.py`, Plotly): six tabs with filters by product, bank segment,
+federal district and acquisition channel.
+
+| Tab | What it shows |
+|---|---|
+| Overview | KPIs, portfolio and NPL trend, product mix, monthly active clients |
+| Customers & retention | New clients by channel, regions, cohort retention heatmap |
+| RFM segments | Segment sizes and value, list of valuable clients at risk of churn |
+| Credit portfolio | DPD buckets, issued volume, vintage curves, losses |
+| Delinquency | 12-month bad rate by product, channel, score, DTI, income, amount, region |
+| A/B test | Conversion and spend uplift with confidence intervals, results by segment |
+
+Run locally: `streamlit run dashboard/app.py`. It reads only CSV files from `dashboard/data/`,
+so it can also be deployed for free on Streamlit Community Cloud.
+
+![Streamlit dashboard](reports/figures/streamlit_dashboard.png)
+
+**Power BI dashboard** (three pages: KPIs, Customers, Risk): built from
+the same CSV extracts, with DAX measures for portfolio, NPL %, 12-month bad rate and active clients.
+Step-by-step guide: [docs/power_bi_guide.md](docs/power_bi_guide.md).
+
+| KPIs | Customers | Risk |
+|---|---|---|
+| ![Power BI KPIs](reports/figures/power_bi_kpis.png) | ![Power BI customers](reports/figures/power_bi_customers.png) | ![Power BI risk](reports/figures/power_bi_risk.png) |
+
+The extracts come from PostgreSQL views `mart.v_dash_*`
+([sql/analysis/07_dashboard_extracts.sql](sql/analysis/07_dashboard_extracts.sql)).
+
 ## Conclusions and recommendations
 
-_Will be added at stage 8._
+Based on stages 3–7. All numbers are reproducible: SQL in [`sql/analysis/`](sql/analysis),
+results in [`reports/sql_results/`](reports/sql_results).
+
+### 1. Whom to retain
+
+| Priority | Who | Why | Action |
+|---|---|---|---|
+| 1 | **Can't Lose Them** (990 clients) | Were top spenders (avg 182K RUB in 24 months), now inactive; the richest group, 47% Affluent/Premium | Personal manager call, cashback offer, salary card transfer |
+| 2 | **At Risk** (1,089 clients) | Avg 149K RUB in 24 months, activity is falling | Triggered push/SMS with a personal offer, category cashback |
+| 3 | **Champions** (8,921 clients, 22%) | 65% of card turnover | Keep them: loyalty program, pre-approved limits (they also default less) |
+| 4 | **Website and POS partner clients** | 12-month retention 53% vs 75% for salary clients | Offer a debit/salary card and the mobile app at onboarding |
+
+- **The salary project is the best retention tool:** salary clients have the highest retention (75% after
+  12 months), the largest share of Champions (35%) and the lowest bad rate (4.1%). Growing it improves both
+  revenue and risk.
+- **Churn is structural** (the retention curve is the same for every cohort year), so the fix is
+  onboarding and product cross-sell, not one-off campaigns.
+- A top-100 call list for the first wave: [`rfm_target_list_top100.csv`](reports/sql_results/rfm_target_list_top100.csv).
+
+### 2. Where to tighten
+
+Back-test of stricter rules on loans with 12 months of history
+([`08_policy_simulation.sql`](sql/analysis/08_policy_simulation.sql)):
+
+| Rule | Loans declined | Volume lost | Defaults avoided | Bad rate 12m | Net loss avoided |
+|---|---|---|---|---|---|
+| 1. POS/consumer loans, score < 600 | 9.2% | 4.9% | 30.5% | 8.3% → **6.4%** | 103M RUB (22%) |
+| 2. Mass, DTI > 50%, score < 650 | 4.4% | 5.1% | 9.5% | 8.3% → 7.9% | 63M RUB (13%) |
+| **Rules 1 + 2** | 13.7% | 10.0% | **40.0%** | 8.3% → **5.8%** | **165M RUB (35%)** |
+| Mass, DTI > 50% (any score) | 12.8% | 17.2% | 21.9% | 8.3% → 7.4% | 125M RUB (27%) |
+
+Recommendations:
+1. **Raise the cut-off for POS and consumer loans to a bureau score of 600.** This is the best trade-off:
+   one in three defaults avoided for 5% of volume.
+2. **Limit DTI to 50% for Mass clients with a score below 650**, not for everyone: a blanket DTI limit
+   costs 17% of volume for a smaller effect.
+3. **POS partner and website channels:** lower first limits for new clients without a salary card
+   (bad rate 11.2% and 10.3% vs 4.1% for salary clients); review partners that bring small POS loans
+   under 35K RUB (20% bad rate).
+4. **Regions:** risk premium or lower limits in Dagestan (1.7× the bank average), Rostov Oblast,
+   Khabarovsk Krai and Bashkortostan.
+5. **Collections:** contact borrowers in the first days of delinquency. Only 36% of 1–30 DPD loans cure,
+   and after 30 days almost all roll to default.
+6. **Monitor vintages:** loans issued right before a shock are the worst; tighten approval early when
+   the key rate goes up, as in 2022 (the best vintage).
+
+The approval cut-offs are a back-test on historical data. Before changing the policy, run them as a
+challenger strategy on part of the flow and watch approval rate and 3-month delinquency.
+
+### 3. Credit card campaign
+
+- **Roll out to Mass clients** with a bureau score of 600+ and DTI below 50%: conversion +1.18 p.p.
+  (+23%), spend +40%, about 140 extra cards and 4.5M RUB of extra spend per wave.
+- **Affluent and Premium:** the effect is not proven (test power 14% and 6%). Repeat the test with a larger
+  sample before rolling out.
+- Use RFM to target: At Risk and Can't Lose Them clients without a credit card are a natural audience
+  for the next wave.
+
+### 4. What to monitor
+
+The dashboards track the KPIs behind these recommendations: NPL % and 12-month bad rate by product,
+channel and score band, monthly active clients, cohort retention and RFM segment sizes.
+
+### Limitations
+
+The data is synthetic, so the numbers show the method, not a real bank. The back-test ignores
+interest income from declined loans and changes in client behaviour after a policy change.

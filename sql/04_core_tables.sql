@@ -154,7 +154,7 @@ CREATE TABLE core.ab_campaign (
     PRIMARY KEY (campaign_id, client_id)
 );
 
--- ---------- Table descriptions (visible in DBeaver / pgAdmin) ----------
+-- ---------- Table descriptions ----------
 COMMENT ON TABLE core.clients           IS 'Bank clients (cleaned: no duplicates, regions and incomes fixed)';
 COMMENT ON TABLE core.applications      IS 'Loan applications and decisions';
 COMMENT ON TABLE core.loans             IS 'Issued loans';
