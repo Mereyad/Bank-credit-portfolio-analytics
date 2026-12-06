@@ -82,7 +82,7 @@ A small CSV sample to browse on GitHub: [data/sample](data/sample).
 - [x] **3. SQL analysis.** JOINs, window functions, cohorts and customer retention
 - [x] **4. RFM segmentation** of clients by card activity
 - [x] **5. Delinquency analysis** by segment, region, product and loan amount
-- [ ] **6. A/B test** of the marketing campaign: hypothesis testing, confidence intervals, test power
+- [x] **6. A/B test** of the marketing campaign: hypothesis testing, confidence intervals, test power
 - [ ] **7. Dashboards:** interactive Streamlit app and a Tableau Public / Power BI dashboard (KPIs, segments, portfolio)
 - [ ] **8. Conclusions and recommendations:** whom to retain, where to tighten, whether to roll out the campaign
 
@@ -107,9 +107,10 @@ A small CSV sample to browse on GitHub: [data/sample](data/sample).
 ├── docs/                 # data dictionary, database, findings of every stage
 ├── sql/                  # schema, cleaning and data quality scripts
 │   └── analysis/         # analytical SQL (stage 3: cohorts, 4: RFM, 5: delinquency)
-├── src/bankanalytics/    # Python code: data generation, PostgreSQL loading, SQL runner
+├── src/bankanalytics/    # Python code: data generation, PostgreSQL loading, SQL runner, A/B test
 ├── reports/
 │   ├── sql_results/      # results of every analytical query (CSV)
+│   ├── ab_test/          # A/B test results and summary
 │   └── figures/          # charts
 ├── tests/                # automated data checks
 └── .github/workflows/    # CI: tests, database load and SQL analysis on every commit
@@ -130,6 +131,7 @@ pytest                                     # data integrity checks
 docker compose up -d                       # start PostgreSQL (or install it locally)
 python -m bankanalytics.load_postgres      # load: raw → cleaning → core → checks (~1 minute)
 python -m bankanalytics.run_sql_analysis   # stages 3-5: run all SQL analysis, save results and charts (~20 seconds)
+python -m bankanalytics.ab_test            # stage 6: A/B test statistics
 ```
 
 ## Database
@@ -217,6 +219,26 @@ Full analysis: [docs/delinquency_analysis.md](docs/delinquency_analysis.md).
 - **Concentration:** POS and consumer loans to borrowers with a score of 550–599 are 8% of loans but 25% of defaults.
 - **Vintages:** loans issued right before a shock are the worst; the 2022 vintage is the best after the approval policy was tightened.
 - **Roll rates:** only 36% of 1–30 DPD loans cure; after 30 days almost all roll to default.
+
+## A/B test (stage 6)
+
+In March 2026, 11,922 clients without a credit card were randomly split 50/50; the treatment group got a
+push notification with a personal rate. Statistical analysis in Python (SciPy, statsmodels):
+SRM and covariate balance checks, two-proportion z-test, bootstrap confidence intervals,
+Welch and Mann-Whitney tests for spend, Holm correction for segments, power and MDE.
+Full report: [docs/ab_test.md](docs/ab_test.md).
+
+![A/B test uplift](reports/figures/ab_test_uplift.png)
+
+**Key findings**
+- Randomization is valid: SRM p = 0.61, all covariates balanced.
+- **Conversion 5.19% → 6.37%: +1.18 p.p. (95% CI +0.34 … +2.02), +23% relative, p = 0.006.**
+- Spend per client +40% (p < 0.001, confirmed by Mann-Whitney and bootstrap).
+- The effect is significant only for **Mass** (+1.30 p.p., Holm p = 0.023);
+  Affluent and Premium samples are too small (power 14% and 6%).
+- One wave brings about 140 extra cards and 4.5M RUB of extra spend in 30 days.
+- **Recommendation:** roll out to Mass clients with a bureau score of 600+ and DTI below 50%
+  (see stage 5); keep testing Affluent and Premium with a larger sample.
 
 ## Conclusions and recommendations
 

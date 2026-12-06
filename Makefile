@@ -1,6 +1,6 @@
 PY ?= python
 
-.PHONY: install data sample db-up db-load sql-analysis test lint
+.PHONY: install data sample db-up db-load sql-analysis ab-test test lint
 
 install:   ## install dependencies and the package
 	$(PY) -m pip install -r requirements.txt
@@ -20,6 +20,9 @@ db-load:   ## load data into PostgreSQL: raw -> cleaning -> core -> checks
 
 sql-analysis:  ## stage 3: run SQL analysis, save results to reports/sql_results
 	$(PY) -m bankanalytics.run_sql_analysis
+
+ab-test:   ## stage 6: A/B test statistics, results in reports/ab_test
+	$(PY) -m bankanalytics.ab_test
 
 test:
 	$(PY) -m pytest -q

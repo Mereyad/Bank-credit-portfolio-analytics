@@ -1,0 +1,4 @@
+segment,control_clients,treatment_clients,control_conversion_pct,treatment_conversion_pct,uplift_pp
+Mass,4839,4784,5.39,6.69,1.30
+Affluent,1084,1092,4.34,5.13,0.79
+Premium,66,57,4.55,3.51,-1.04

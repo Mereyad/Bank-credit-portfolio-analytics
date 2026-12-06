@@ -1,0 +1,3 @@
+ab_group,avg_age,median_income,avg_bureau_score,salary_client_pct,has_deposit_pct,mass_pct
+control,39.1,63400,646.4,38.7,27.0,80.8
+treatment,39.1,64300,646.0,39.0,28.4,80.6

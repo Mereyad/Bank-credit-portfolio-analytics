@@ -1,0 +1,2 @@
+control_rate,treatment_rate,abs_diff,ci_low,ci_high,rel_lift,z,p_value,metric,control_n,treatment_n,bootstrap_ci_low,bootstrap_ci_high,power,mde_abs
+0.0519285,0.0637114,0.0117829,0.00340427,0.0201615,0.226906,2.75666,0.00583942,conversion_30d,5989,5933,0.00338372,0.0200253,0.788013,0.0114131

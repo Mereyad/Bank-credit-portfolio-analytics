@@ -1,0 +1,2 @@
+metric,control_mean,treatment_mean,abs_diff,rel_lift,welch_t,welch_p_value,mannwhitney_p_value,bootstrap_ci_low,bootstrap_ci_high
+spend_per_client_30d,944.58,1321.55,376.971,0.399088,3.35803,0.00078761,0.00475631,159.39,594.227

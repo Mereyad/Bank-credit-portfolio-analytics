@@ -1,0 +1,6 @@
+variable,control_mean,treatment_mean,smd
+age,39.065,39.0865,0.00188597
+monthly_income,75684.8,76784.8,0.0182582
+bureau_score,646.429,646.024,-0.00573339
+is_salary_client,0.387043,0.389853,0.00576578
+has_deposit,0.270496,0.283668,0.0294309
