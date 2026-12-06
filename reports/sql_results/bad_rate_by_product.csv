@@ -1,0 +1,7 @@
+product_type,loans,avg_amount,avg_rate_pct,bad_rate_12m_pct
+POS loan,6160,86073,22.9,12.84
+Consumer loan,8076,467906,17.5,8.12
+Refinancing,2102,556842,14.9,7.71
+Credit card,6949,168611,24.6,5.89
+Car loan,1238,1345221,13.6,3.55
+Mortgage,359,5812836,8.4,1.95

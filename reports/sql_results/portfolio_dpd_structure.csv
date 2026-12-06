@@ -1,0 +1,8 @@
+product_type,active_loans,balance_mln,share_of_portfolio_pct,current_pct,dpd_1_30_pct,dpd_31_60_pct,dpd_61_90_pct,npl_90_pct
+POS loan,2430,124.7,2.1,87.9,1.6,1.0,1.6,7.9
+Consumer loan,5536,1811.6,31.2,94.6,1.2,0.4,0.5,3.3
+Refinancing,1558,619.7,10.7,93.7,1.5,1.2,0.5,3.1
+Credit card,7542,564.6,9.7,95.5,1.1,0.3,0.2,2.9
+Car loan,928,903.4,15.6,97.3,0.5,0.2,0.1,1.8
+Mortgage,353,1784.0,30.7,98.9,0.6,0.5,0.0,0.1
+Total,18347,5808.1,100.0,96.2,0.9,0.5,0.3,2.1

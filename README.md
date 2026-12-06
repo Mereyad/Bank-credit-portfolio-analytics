@@ -81,7 +81,7 @@ A small CSV sample to browse on GitHub: [data/sample](data/sample).
 - [x] **2. Loading into PostgreSQL.** Schema, keys, indexes, data profiling, cleaning and data quality checks
 - [x] **3. SQL analysis.** JOINs, window functions, cohorts and customer retention
 - [x] **4. RFM segmentation** of clients by card activity
-- [ ] **5. Delinquency analysis** by segment, region, product and loan amount
+- [x] **5. Delinquency analysis** by segment, region, product and loan amount
 - [ ] **6. A/B test** of the marketing campaign: hypothesis testing, confidence intervals, test power
 - [ ] **7. Dashboards:** interactive Streamlit app and a Tableau Public / Power BI dashboard (KPIs, segments, portfolio)
 - [ ] **8. Conclusions and recommendations:** whom to retain, where to tighten, whether to roll out the campaign
@@ -104,9 +104,9 @@ A small CSV sample to browse on GitHub: [data/sample](data/sample).
 │   ├── raw/              # generated data (not stored in git, created by `make data`)
 │   ├── processed/        # cleaned data
 │   └── sample/           # small CSV sample
-├── docs/                 # data dictionary, database, SQL analysis and RFM findings
+├── docs/                 # data dictionary, database, findings of every stage
 ├── sql/                  # schema, cleaning and data quality scripts
-│   └── analysis/         # analytical SQL queries (stage 3: cohorts, stage 4: RFM)
+│   └── analysis/         # analytical SQL (stage 3: cohorts, 4: RFM, 5: delinquency)
 ├── src/bankanalytics/    # Python code: data generation, PostgreSQL loading, SQL runner
 ├── reports/
 │   ├── sql_results/      # results of every analytical query (CSV)
@@ -129,7 +129,7 @@ pytest                                     # data integrity checks
 
 docker compose up -d                       # start PostgreSQL (or install it locally)
 python -m bankanalytics.load_postgres      # load: raw → cleaning → core → checks (~1 minute)
-python -m bankanalytics.run_sql_analysis   # stages 3-4: run SQL analysis and RFM, save results (~15 seconds)
+python -m bankanalytics.run_sql_analysis   # stages 3-5: run all SQL analysis, save results and charts (~20 seconds)
 ```
 
 ## Database
@@ -193,6 +193,30 @@ Method, segment rules and actions per segment: [docs/rfm_segmentation.md](docs/r
   but only 23% receive their salary through the bank.
 - 35% of salary project clients are Champions vs 13–14% for website and POS partner clients.
 - Inactive card users default more often: 12.4% of loans of Lost clients reached 90+ days past due vs 7.7% for Champions.
+
+## Delinquency analysis (stage 5)
+
+Two views of risk: the **NPL ratio** (balance 90+ days past due ÷ total balance) for the portfolio today,
+and the **12-month bad rate** (share of loans that reached 90+ DPD within a year of issue) to compare
+borrower groups fairly. Also: vintage curves, roll-rate matrix, default concentration and losses.
+Full analysis: [docs/delinquency_analysis.md](docs/delinquency_analysis.md).
+
+![NPL trend](reports/figures/npl_trend.png)
+
+![Bad rate by risk factor](reports/figures/bad_rate_by_risk_factor.png)
+
+**Key findings**
+- **Portfolio:** 5.8B RUB, NPL 2.1% (peaks: 3.6% after COVID, 4.3% after the 2022 shock).
+  POS loans have the highest NPL (7.9%), mortgages the lowest (0.1%).
+- **Products:** 12-month bad rate is 12.8% for POS loans, 8.1% for consumer loans, 2.0% for mortgages.
+- **Borrowers:** bureau score is the strongest driver (43% bad rate below 550 vs under 2% above 700);
+  DTI above 65% triples the risk compared to below 20%.
+- **Loan amount:** the smallest loans are the riskiest (POS loans under 35K RUB: 20% bad rate).
+- **Channels and regions:** POS partner (11.2%) and website (10.3%) vs salary project (4.1%);
+  Dagestan is 1.7× the bank average, Moscow 0.7×.
+- **Concentration:** POS and consumer loans to borrowers with a score of 550–599 are 8% of loans but 25% of defaults.
+- **Vintages:** loans issued right before a shock are the worst; the 2022 vintage is the best after the approval policy was tightened.
+- **Roll rates:** only 36% of 1–30 DPD loans cure; after 30 days almost all roll to default.
 
 ## Conclusions and recommendations
 

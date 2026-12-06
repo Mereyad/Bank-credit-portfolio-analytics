@@ -1,0 +1,21 @@
+risk_rank,federal_district,region,loans,issued_mln,bad_rate_12m_pct,vs_bank_average
+1,North Caucasian,Republic of Dagestan,555,118.9,14.41,1.73
+2,Southern,Rostov Oblast,941,237.8,11.16,1.34
+3,Far Eastern,Khabarovsk Krai,379,150.3,10.55,1.27
+4,Volga,Republic of Bashkortostan,885,315.4,10.40,1.25
+5,Far Eastern,Primorsky Krai,592,178.2,9.80,1.18
+6,Siberian,Omsk Oblast,582,166.2,9.62,1.16
+7,Volga,Samara Oblast,1005,313.6,9.35,1.12
+8,Ural,Chelyabinsk Oblast,848,266.9,9.32,1.12
+9,Siberian,Novosibirsk Oblast,1065,344.8,9.30,1.12
+10,Volga,Perm Krai,746,239.9,9.12,1.10
+11,Ural,Sverdlovsk Oblast,1427,481.3,8.97,1.08
+12,Siberian,Krasnoyarsk Krai,862,318.1,8.93,1.07
+13,Southern,Krasnodar Krai,1769,570.5,8.88,1.07
+14,Volga,Republic of Tatarstan,1267,463.7,8.29,1.00
+15,Central,Voronezh Oblast,762,231.9,8.27,0.99
+16,Volga,Nizhny Novgorod Oblast,982,315.7,8.15,0.98
+17,Northwestern,Saint Petersburg,2501,1184.0,7.52,0.90
+18,Siberian,Irkutsk Oblast,586,177.0,7.51,0.90
+19,Central,Moscow Oblast,2292,1083.4,7.46,0.90
+20,Central,Moscow,4838,3245.7,5.89,0.71

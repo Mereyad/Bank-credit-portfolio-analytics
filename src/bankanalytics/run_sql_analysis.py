@@ -3,7 +3,7 @@
 For each file in sql/analysis/ the script executes all statements in order.
 Statements marked with a "-- name: <id>" comment are analytical queries:
 their results are saved to reports/sql_results/<id>.csv.
-It also draws the charts in reports/figures/ (cohort retention heatmap, RFM segments).
+It also draws the charts in reports/figures/ (cohort retention, RFM segments, vintage curves, NPL trend, risk factors).
 
 Run:  python -m bankanalytics.run_sql_analysis
 """
@@ -88,6 +88,71 @@ def plot_rfm_segments(segments: pd.DataFrame) -> None:
     plt.close(fig)
 
 
+def plot_vintage_curves(curves: pd.DataFrame) -> None:
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fig, ax = plt.subplots(figsize=(10, 6))
+    cmap = plt.get_cmap("viridis")
+    years = sorted(curves["issue_year"].unique())
+    for i, year in enumerate(years):
+        d = curves[curves["issue_year"] == year]
+        ax.plot(d["mob"], d["cumulative_default_pct"].astype(float), marker="o", markersize=3,
+                label=str(year), color=cmap(i / max(len(years) - 1, 1)))
+    ax.set_xlabel("Months on book")
+    ax.set_ylabel("Loans that reached 90+ DPD, % (cumulative)")
+    ax.set_title("Vintage curves: cumulative default rate by issue year")
+    ax.grid(alpha=0.3)
+    ax.legend(title="Issue year")
+    fig.tight_layout()
+    fig.savefig(FIGURES_DIR / "vintage_curves.png", dpi=120)
+    plt.close(fig)
+
+
+def plot_npl_trend(trend: pd.DataFrame) -> None:
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    x = pd.to_datetime(trend["report_month"])
+    fig, ax = plt.subplots(figsize=(11, 5))
+    ax.plot(x, trend["npl_pct"].astype(float), label="NPL 90+, total portfolio", color="#08519c", linewidth=2.5)
+    ax.plot(x, trend["npl_pos_pct"].astype(float), label="NPL 90+, POS loans", color="#de2d26")
+    ax.plot(x, trend["npl_consumer_pct"].astype(float), label="NPL 90+, consumer loans", color="#fd8d3c")
+    for start, end, label in [("2020-04-01", "2020-09-30", "COVID"), ("2022-03-01", "2022-10-31", "2022 shock"),
+                              ("2024-08-01", "2025-06-30", "High key rate")]:
+        ax.axvspan(pd.Timestamp(start), pd.Timestamp(end), color="grey", alpha=0.12)
+        ax.text(pd.Timestamp(start), ax.get_ylim()[1] * 0.97, label, fontsize=8, va="top")
+    ax.set_ylabel("% of outstanding balance")
+    ax.set_title("NPL ratio (balance 90+ days past due / total balance), end of quarter")
+    ax.grid(alpha=0.3)
+    ax.legend(loc="upper right")
+    fig.tight_layout()
+    fig.savefig(FIGURES_DIR / "npl_trend.png", dpi=120)
+    plt.close(fig)
+
+
+def plot_risk_factors(factors: pd.DataFrame) -> None:
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    panels = ["Bureau score", "Debt-to-income", "Monthly income", "Age"]
+    fig, axes = plt.subplots(1, 4, figsize=(16, 4.5), sharey=True)
+    for ax, factor in zip(axes, panels):
+        d = factors[factors["factor"] == factor].sort_values("band")
+        labels = [b.split(". ", 1)[-1] for b in d["band"]]
+        values = d["bad_rate_12m_pct"].astype(float)
+        ax.bar(labels, values, color="#3182bd")
+        for i, v in enumerate(values):
+            ax.text(i, v + 0.5, f"{v:.1f}", ha="center", fontsize=8)
+        ax.set_title(factor)
+        ax.tick_params(axis="x", rotation=45)
+    axes[0].set_ylabel("Bad rate 12m (90+ DPD), %")
+    fig.suptitle("12-month bad rate by borrower risk factor")
+    fig.tight_layout()
+    fig.savefig(FIGURES_DIR / "bad_rate_by_risk_factor.png", dpi=120)
+    plt.close(fig)
+
+
 def main() -> None:
     t0 = time.time()
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -108,6 +173,11 @@ def main() -> None:
     if "rfm_segments" in all_results:
         plot_rfm_segments(all_results["rfm_segments"])
         print("-> reports/figures/rfm_segments.png")
+    for name, plot in [("vintage_curves_by_year", plot_vintage_curves), ("npl_trend", plot_npl_trend),
+                       ("bad_rate_by_risk_factors", plot_risk_factors)]:
+        if name in all_results:
+            plot(all_results[name])
+    print("-> reports/figures/vintage_curves.png, npl_trend.png, bad_rate_by_risk_factor.png")
     print(f"Done in {time.time() - t0:.0f} s")
 
 

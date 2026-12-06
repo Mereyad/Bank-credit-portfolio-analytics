@@ -1,0 +1,42 @@
+factor,band,loans,bad_rate_12m_pct
+Age,1. 18-24,3452,14.48
+Age,2. 25-34,6617,7.80
+Age,3. 35-44,7846,6.78
+Age,4. 45-54,4961,7.30
+Age,5. 55-64,1685,7.42
+Age,6. 65+,323,10.53
+Bureau delinquencies (24m),0,18514,6.18
+Bureau delinquencies (24m),1,5119,12.19
+Bureau delinquencies (24m),2,1196,22.58
+Bureau delinquencies (24m),3+,55,56.36
+Bureau score,1. <550,355,43.38
+Bureau score,2. 550-599,2838,22.80
+Bureau score,3. 600-649,7089,11.31
+Bureau score,4. 650-699,7478,4.89
+Bureau score,5. 700-749,4741,1.77
+Bureau score,6. 750+,2383,0.67
+Debt-to-income,1. <20%,6914,5.57
+Debt-to-income,2. 20-35%,8214,7.90
+Debt-to-income,3. 35-50%,5663,9.50
+Debt-to-income,4. 50-65%,3131,10.92
+Debt-to-income,5. 65%+,962,16.11
+Employment,Private sector employee,15149,7.46
+Employment,Public sector employee,3628,4.16
+Employment,Retired,537,8.75
+Employment,Self-employed,3077,8.74
+Employment,Student,1176,17.52
+Employment,Unemployed,1317,20.20
+Monthly income,1. <40K,5769,13.83
+Monthly income,2. 40-70K,8073,8.25
+Monthly income,3. 70-110K,6586,6.41
+Monthly income,4. 110-250K,4220,4.17
+Monthly income,5. 250K+,236,2.97
+RFM segment,At Risk,710,7.18
+RFM segment,Can't Lose Them,695,6.76
+RFM segment,Champions,5511,6.91
+RFM segment,Hibernating,2077,6.84
+RFM segment,Lost,12671,9.53
+RFM segment,Loyal,719,6.82
+RFM segment,Need Attention,291,5.84
+RFM segment,New / Promising,33,6.06
+RFM segment,Potential Loyalists,2177,7.90
