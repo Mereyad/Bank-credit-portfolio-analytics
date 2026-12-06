@@ -1,0 +1,10 @@
+segment,rnk,mcc_category,turnover_mln,share_pct
+Affluent,1,Travel,469.2,18.1
+Affluent,2,Marketplaces,444.2,17.1
+Affluent,3,Supermarkets,436.7,16.8
+Mass,1,Travel,750.6,18.3
+Mass,2,Marketplaces,699.8,17.1
+Mass,3,Supermarkets,687.2,16.8
+Premium,1,Travel,91.5,19.3
+Premium,2,Supermarkets,79.5,16.8
+Premium,3,Marketplaces,79.2,16.7

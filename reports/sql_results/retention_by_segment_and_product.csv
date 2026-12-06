@@ -1,0 +1,13 @@
+segment,relationship,clients,m12_retention_pct
+Affluent,Salary client,1515,82.8
+Affluent,Has deposit,1959,72.5
+Affluent,Has loan only,1411,66.5
+Affluent,Card only,998,63.5
+Mass,Salary client,7451,73.2
+Mass,Has deposit,3626,64.3
+Mass,Card only,6875,56.5
+Mass,Has loan only,10185,55.3
+Premium,Salary client,98,79.6
+Premium,Has deposit,196,75.0
+Premium,Has loan only,38,63.2
+Premium,Card only,27,63.0

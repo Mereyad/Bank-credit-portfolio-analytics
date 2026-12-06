@@ -1,4 +1,4 @@
-"""Выгрузка небольшой согласованной выборки (CSV) для просмотра данных прямо на GitHub."""
+"""Export a small consistent CSV sample so the data can be browsed directly on GitHub."""
 from __future__ import annotations
 
 import pandas as pd
@@ -10,7 +10,7 @@ def main(n_clients: int = 300, seed: int = 7) -> None:
     SAMPLE_DIR.mkdir(parents=True, exist_ok=True)
     clients = pd.read_parquet(RAW_DIR / "clients.parquet")
     loans = pd.read_parquet(RAW_DIR / "loans.parquet")
-    # берём клиентов с кредитами, чтобы в выборке были все связанные таблицы
+    # take clients with loans so that every related table is represented
     ids = (clients[clients["client_id"].isin(loans["client_id"])]
            .drop_duplicates("client_id").sample(n_clients, random_state=seed)["client_id"])
     tables = {
@@ -26,7 +26,7 @@ def main(n_clients: int = 300, seed: int = 7) -> None:
     tables["loan_monthly_snapshots"] = snaps[snaps["loan_id"].isin(tables["loans"]["loan_id"])]
     for name, df in tables.items():
         df.to_csv(SAMPLE_DIR / f"{name}_sample.csv", index=False)
-        print(f"  {name:<24} {len(df):>7,} строк")
+        print(f"  {name:<24} {len(df):>7,} rows")
 
 
 if __name__ == "__main__":

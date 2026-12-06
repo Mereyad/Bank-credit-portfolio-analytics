@@ -1,0 +1,7 @@
+first_product,first_loans,took_another_loan_pct,another_within_12m_pct,median_days_to_next
+Car loan,881,48.8,20.9,451.0
+Refinancing,1483,47.9,23.1,386.0
+Credit card,4975,45.0,20.5,405.0
+Consumer loan,5878,44.7,20.4,407.0
+Mortgage,258,43.4,14.3,609.0
+POS loan,4499,42.2,19.6,401.0

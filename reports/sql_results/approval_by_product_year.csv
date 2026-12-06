@@ -1,0 +1,49 @@
+product_type,year,applications,approval_rate_pct,avg_rate_pct
+Car loan,2019,102,66.7,11.1
+Car loan,2020,200,65.0,10.3
+Car loan,2021,275,56.0,10.8
+Car loan,2022,405,48.6,13.6
+Car loan,2023,514,60.5,13.4
+Car loan,2024,708,48.4,18.1
+Car loan,2025,1077,44.3,18.5
+Car loan,2026,699,50.1,16.3
+Consumer loan,2019,477,75.1,14.8
+Consumer loan,2020,953,74.5,13.4
+Consumer loan,2021,1390,77.3,14.0
+Consumer loan,2022,1892,70.6,16.8
+Consumer loan,2023,2559,75.7,16.4
+Consumer loan,2024,3381,68.1,21.2
+Consumer loan,2025,5160,67.9,21.5
+Consumer loan,2026,3451,68.4,19.6
+Credit card,2019,402,78.1,21.6
+Credit card,2020,778,81.9,20.5
+Credit card,2021,1209,83.5,20.9
+Credit card,2022,1646,76.6,23.8
+Credit card,2023,2053,81.5,23.5
+Credit card,2024,2835,78.4,28.2
+Credit card,2025,4437,79.6,28.5
+Credit card,2026,2931,79.7,26.6
+Mortgage,2019,66,28.8,7.9
+Mortgage,2020,123,42.3,7.0
+Mortgage,2021,193,32.6,7.3
+Mortgage,2022,239,22.6,9.6
+Mortgage,2023,318,29.9,9.5
+Mortgage,2024,502,14.1,13.7
+Mortgage,2025,675,14.8,14.3
+Mortgage,2026,484,20.0,12.4
+POS loan,2019,312,87.5,19.6
+POS loan,2020,675,88.3,18.5
+POS loan,2021,864,88.3,19.2
+POS loan,2022,1152,87.8,21.8
+POS loan,2023,1610,88.3,21.6
+POS loan,2024,2197,86.1,26.2
+POS loan,2025,3033,86.4,26.5
+POS loan,2026,2118,85.6,24.5
+Refinancing,2019,134,76.9,11.9
+Refinancing,2020,277,77.3,11.2
+Refinancing,2021,397,74.6,11.7
+Refinancing,2022,481,59.3,14.9
+Refinancing,2023,672,72.2,14.2
+Refinancing,2024,897,68.3,19.1
+Refinancing,2025,1401,65.0,19.4
+Refinancing,2026,964,64.7,17.6

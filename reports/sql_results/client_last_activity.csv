@@ -1,0 +1,4 @@
+segment,clients,active_30d_pct,inactive_90d_pct,median_days_since_last
+Premium,417,46.0,52.5,165.0
+Affluent,6854,44.8,52.2,149.0
+Mass,32251,37.6,56.0,250.0

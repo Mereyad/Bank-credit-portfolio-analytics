@@ -1,117 +1,121 @@
-# Анализ клиентской базы и кредитного портфеля банка
+# Retail Bank: Customer Base & Credit Portfolio Analytics
 
-Портфолио-проект дата-аналитика: от сырых данных банка до SQL-анализа, сегментации клиентов,
-анализа просроченной задолженности, дашборда и рекомендаций для бизнеса.
+An end-to-end data analytics portfolio project: from raw bank data to a PostgreSQL warehouse,
+SQL analysis, customer segmentation, delinquency analysis, an A/B test, dashboards and
+business recommendations.
 
-> 🚧 Проект в разработке. Разделы добавляются по этапам (см. «Этапы проекта»).
+> 🚧 Work in progress. Sections are added stage by stage (see "Project stages").
 
-## Бизнес-контекст
+## Business context
 
-Розничный банк обслуживает около 40 тысяч частных клиентов: выдаёт потребительские кредиты,
-кредитные карты, POS-кредиты, автокредиты, ипотеку и рефинансирование, а клиенты пользуются
-банковскими картами для покупок.
+A retail bank serves about 40,000 individual clients. It issues consumer loans, credit cards,
+POS loans, car loans, mortgages and refinancing loans, and clients use the bank's debit cards
+for everyday purchases.
 
-За последние годы банк пережил несколько стрессовых периодов (2020, 2022, высокая ключевая ставка
-2024–2025). Руководство розничного бизнеса и риск-менеджмент хотят на данных понять,
-**каких клиентов банку важно удерживать** и **где кредитные условия нужно ужесточить**.
+Over the last years the bank went through several stress periods (2020, 2022 and the high key
+rate of 2024–2025). Retail management and the risk team want to understand from data
+**which clients the bank should retain** and **where lending conditions should be tightened**.
 
-## Бизнес-вопросы
+## Business questions
 
-### 1. Клиентская база
-- Кто наши клиенты: возраст, доход, регион, канал привлечения, сегмент?
-- Как растёт клиентская база и какие каналы привлекают больше всего клиентов?
-- Какая доля клиентов остаётся активной через 3, 6, 12 месяцев после прихода (удержание по когортам)?
-- Отличается ли удержание у клиентов разных каналов и сегментов?
+### 1. Customer base
+- Who are our clients: age, income, region, acquisition channel, segment?
+- How is the base growing, and which channels bring the most clients?
+- What share of clients stays active 3, 6 and 12 months after joining (cohort retention)?
+- Does retention differ by acquisition channel and segment?
 
-### 2. Ценность клиентов (RFM)
-- Какие клиенты приносят банку наибольший оборот по картам?
-- На какие RFM-сегменты делится база: «Чемпионы», «Лояльные», «В зоне риска», «Спящие», «Потерянные»?
-- Каких ценных клиентов мы теряем и кого стоит удерживать в первую очередь?
+### 2. Customer value (RFM)
+- Which clients generate the most card turnover?
+- Which RFM segments does the base split into: Champions, Loyal, At Risk, Hibernating, Lost?
+- Which valuable clients are we losing, and who should be retained first?
 
-### 3. Кредитный портфель
-- Каков объём и структура портфеля по продуктам, регионам и сегментам?
-- Какая доля портфеля в просрочке 1–30, 31–60, 61–90 и 90+ дней (NPL)?
-- Как меняется качество портфеля во времени и чем отличаются кредиты разных лет выдачи?
+### 3. Credit portfolio
+- What are the size and structure of the portfolio by product, region and segment?
+- What share of the portfolio is 1–30, 31–60, 61–90 and 90+ days past due (NPL)?
+- How does portfolio quality change over time, and how do loans issued in different years compare?
 
-### 4. Просроченная задолженность
-- В каких сегментах, регионах, продуктах и каналах просрочка выше всего?
-- Как риск зависит от суммы кредита, дохода, долговой нагрузки и кредитной истории (балла БКИ)?
-- Какие группы заёмщиков дают непропорционально много дефолтов относительно своей доли в выдачах?
+### 4. Delinquency
+- In which segments, regions, products and channels is delinquency highest?
+- How does risk depend on loan amount, income, debt burden and credit bureau score?
+- Which borrower groups produce disproportionately many defaults compared to their share of loans?
 
-### 5. Маркетинговая кампания (A/B-тест)
-- В марте 2026 банк предложил клиентам без кредитной карты оформить её (push + персональная ставка). Половина клиентов случайно попала в контрольную группу.
-- Увеличила ли кампания конверсию в оформление карты и статистически значим ли эффект?
-- Одинаково ли кампания работает в сегментах Mass, Affluent и Premium и стоит ли масштабировать её на всю базу?
+### 5. Marketing campaign (A/B test)
+- In March 2026 the bank offered a credit card to clients without one (push notification + personal rate).
+  Half of the eligible clients were randomly assigned to a control group.
+- Did the campaign increase conversion, and is the effect statistically significant?
+- Does it work equally in the Mass, Affluent and Premium segments? Should it be rolled out?
 
-### 6. Рекомендации
-- Кого удерживать: какие сегменты ценны и при этом уходят?
-- Где ужесточить условия: в каких продуктах, регионах и группах заёмщиков нужно поднять порог одобрения или снизить лимиты?
+### 6. Recommendations
+- Whom to retain: which segments are valuable but leaving?
+- Where to tighten: in which products, regions and borrower groups should the bank raise the
+  approval threshold or lower limits?
 
-## Данные
+## Data
 
-Реальные данные банков закрыты банковской тайной, поэтому в проекте используется
-**синтетический набор данных**, созданный скриптом [`generate_data.py`](src/bankanalytics/generate_data.py).
-Это не случайные числа: в генератор заложена реалистичная логика, которую затем находит анализ.
+Real bank data is protected by banking secrecy, so the project uses a **synthetic dataset**
+created by [`generate_data.py`](src/bankanalytics/generate_data.py) (`seed=42`).
+It is not random noise: realistic cause-and-effect logic is built in, and the analysis then has to find it.
 
-- Риск дефолта зависит от балла БКИ, долговой нагрузки, дохода, занятости, продукта, канала и региона.
-- Просрочка развивается помесячно: 0 → 1–30 → 31–60 → 61–90 → 90+ дней → списание, часть заёмщиков возвращается в график.
-- Макро-шоки 2020, 2022 и 2024–2025 годов ухудшают качество кредитов, выданных перед ними.
-- Клиенты уходят в отток, активность по картам зависит от сегмента.
-- В A/B-тесте кампании заложен реальный, но небольшой эффект, который разный в разных сегментах.
-- В сырые данные намеренно добавлены проблемы качества (пропуски, дубли, опечатки), которые чистятся при загрузке.
+- Default risk depends on the credit bureau score, debt-to-income, income, employment, product, channel and region.
+- Delinquency evolves monthly: current → 1–30 → 31–60 → 61–90 → 90+ days → write-off, and some borrowers cure.
+- Macro shocks in 2020, 2022 and 2024–2025 worsen the loans issued before them.
+- Clients churn; card activity depends on the segment.
+- The A/B test has a real but small effect that differs by segment.
+- Data quality issues (missing values, duplicates, typos) are deliberately added to the raw data and cleaned during loading.
 
-| Таблица | Строк | Описание |
+| Table | Rows | Description |
 |---|---:|---|
-| `clients` | ~40 тыс. | Анкетные данные клиентов |
-| `applications` | ~59 тыс. | Кредитные заявки и решения по ним |
-| `loans` | ~37 тыс. | Выданные кредиты |
-| `loan_monthly_snapshots` | ~590 тыс. | Помесячные срезы кредитов: остаток долга, дни просрочки, платежи |
-| `card_transactions` | ~2,7 млн | Транзакции по банковским картам |
-| `campaign_ab_test` | ~12 тыс. | Результаты A/B-теста кампании по кредитным картам |
+| `clients` | ~40K | Client profile data |
+| `applications` | ~59K | Loan applications and decisions |
+| `loans` | ~37K | Issued loans |
+| `loan_monthly_snapshots` | ~580K | Monthly loan snapshots: outstanding balance, days past due, payments |
+| `card_transactions` | ~2.7M | Card transactions |
+| `campaign_ab_test` | ~12K | Credit card campaign A/B test results |
 
-Описание всех полей: [docs/data_dictionary.md](docs/data_dictionary.md).
-Небольшая выборка в CSV для просмотра прямо на GitHub: [data/sample](data/sample).
+Field descriptions: [docs/data_dictionary.md](docs/data_dictionary.md).
+A small CSV sample to browse on GitHub: [data/sample](data/sample).
 
-## Этапы проекта
+## Project stages
 
-- [x] **1. Репозиторий и бизнес-вопросы.** Структура проекта, README, генератор данных, словарь данных
-- [x] **2. Загрузка в PostgreSQL.** Схема таблиц, ключи, индексы, профилирование, очистка и проверки качества
-- [ ] **3. SQL-анализ.** JOIN, оконные функции, когорты и удержание клиентов
-- [ ] **4. RFM-сегментация** клиентов по карточной активности
-- [ ] **5. Анализ просрочек** по сегментам, регионам, продуктам и суммам кредитов
-- [ ] **6. A/B-тест** маркетинговой кампании: проверка гипотез, доверительные интервалы, мощность теста
-- [ ] **7. Дашборды:** интерактивное веб-приложение на Streamlit и дашборд в Tableau Public / Power BI (KPI, сегменты, портфель)
-- [ ] **8. Выводы и рекомендации** банку: кого удерживать, где ужесточить условия, масштабировать ли кампанию
+- [x] **1. Repository and business questions.** Project structure, README, data generator, data dictionary
+- [x] **2. Loading into PostgreSQL.** Schema, keys, indexes, data profiling, cleaning and data quality checks
+- [x] **3. SQL analysis.** JOINs, window functions, cohorts and customer retention
+- [ ] **4. RFM segmentation** of clients by card activity
+- [ ] **5. Delinquency analysis** by segment, region, product and loan amount
+- [ ] **6. A/B test** of the marketing campaign: hypothesis testing, confidence intervals, test power
+- [ ] **7. Dashboards:** interactive Streamlit app and a Tableau Public / Power BI dashboard (KPIs, segments, portfolio)
+- [ ] **8. Conclusions and recommendations:** whom to retain, where to tighten, whether to roll out the campaign
 
-## Инструменты
+## Tech stack
 
-| Задача | Инструменты |
+| Task | Tools |
 |---|---|
-| Генерация и подготовка данных | Python, pandas, NumPy |
-| Хранение данных и SQL-анализ | PostgreSQL 16 (Docker или локальная установка) |
-| Анализ и визуализация | Python (pandas, Matplotlib, Seaborn, Plotly), Jupyter |
-| Статистика и A/B-тест | SciPy, statsmodels |
-| Дашборды | Streamlit, Tableau Public / Power BI |
-| Качество кода | pytest, ruff, GitHub Actions |
+| Data generation and preparation | Python, pandas, NumPy |
+| Data warehouse and SQL analysis | PostgreSQL 16 (Docker or local install) |
+| Analysis and visualization | Python (pandas, Matplotlib, Seaborn, Plotly), Jupyter |
+| Statistics and A/B testing | SciPy, statsmodels |
+| Dashboards | Streamlit, Tableau Public / Power BI |
+| Code quality | pytest, ruff, GitHub Actions |
 
-## Структура репозитория
+## Repository structure
 
 ```
 ├── data/
-│   ├── raw/            # сгенерированные данные (не хранятся в git, создаются командой `make data`)
-│   ├── processed/      # очищенные данные
-│   └── sample/         # небольшая выборка в CSV
-├── docs/               # словарь данных, описание базы данных и ER-диаграмма
-├── sql/                # SQL-скрипты: схема, очистка, проверки качества
-├── src/bankanalytics/  # Python-код: генерация данных и загрузка в PostgreSQL
-├── tests/              # автоматические проверки данных
-└── .github/workflows/  # CI: тесты при каждом изменении
+│   ├── raw/              # generated data (not stored in git, created by `make data`)
+│   ├── processed/        # cleaned data
+│   └── sample/           # small CSV sample
+├── docs/                 # data dictionary, database description, SQL analysis findings
+├── sql/                  # schema, cleaning and data quality scripts
+│   └── analysis/         # stage 3: analytical SQL queries
+├── src/bankanalytics/    # Python code: data generation, PostgreSQL loading, SQL runner
+├── reports/
+│   ├── sql_results/      # results of every analytical query (CSV)
+│   └── figures/          # charts
+├── tests/                # automated data checks
+└── .github/workflows/    # CI: tests, database load and SQL analysis on every commit
 ```
 
-По мере работы появятся папки `notebooks/` (анализ),
-`dashboard/` (Streamlit-приложение и файлы Tableau / Power BI) и `reports/figures/` (графики).
-
-## Как запустить
+## How to run
 
 ```bash
 git clone https://github.com/<username>/bank-credit-portfolio-analytics.git
@@ -120,28 +124,58 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 pip install -e .
-python -m bankanalytics.generate_data   # создаёт данные в data/raw (~10 секунд)
-pytest                                  # проверки целостности данных
+python -m bankanalytics.generate_data      # create data in data/raw (~10 seconds)
+pytest                                     # data integrity checks
 
-docker compose up -d                    # запустить PostgreSQL (или установить его локально)
-python -m bankanalytics.load_postgres   # загрузка: raw → очистка → core → проверки (~1 минута)
+docker compose up -d                       # start PostgreSQL (or install it locally)
+python -m bankanalytics.load_postgres      # load: raw → cleaning → core → checks (~1 minute)
+python -m bankanalytics.run_sql_analysis   # stage 3: run SQL analysis, save results (~10 seconds)
 ```
 
-## База данных
+## Database
 
-Данные загружаются в PostgreSQL в три слоя: `raw` (как есть) → `core` (очищенные, с ключами
-и ограничениями) → `mart` (витрины для анализа). Перед очисткой сырые данные профилируются
-SQL-запросами, после загрузки выполняются 11 автоматических проверок качества.
-Они же запускаются в GitHub Actions на каждый коммит.
+Data is loaded into PostgreSQL in three layers: `raw` (as is) → `core` (cleaned, with keys and
+constraints) → `mart` (analytical tables). The raw data is profiled with SQL before cleaning,
+and 11 automated data quality checks run after loading, also in GitHub Actions on every commit.
 
-Подробнее, с ER-диаграммой и таблицей найденных проблем: [docs/database.md](docs/database.md).
+Details, ER diagram and the list of issues found: [docs/database.md](docs/database.md).
 
-| Проблема в сырых данных | Решение |
+| Raw data issue | Fix |
 |---|---|
-| 150 дублей клиентов, ~5 300 дублей транзакций | `ROW_NUMBER()` / `DISTINCT ON` |
-| 6 вариантов написания регионов | Справочник регионов + таблица синонимов |
-| Пропуски и опечатки ×100 в доходе | Сверка с доходом из последней заявки клиента |
+| 150 duplicate clients, ~5,300 duplicate transactions | `ROW_NUMBER()` / `DISTINCT ON` |
+| 6 spellings of region names | Region dictionary + alias table |
+| Missing incomes and ×100 typos | Cross-check against income in the client's latest application |
 
-## Выводы и рекомендации
+## SQL analysis (stage 3)
 
-_Появятся на этапе 8._
+16 analytical queries in [`sql/analysis/`](sql/analysis) answer the customer base questions.
+Every result is saved to [`reports/sql_results/`](reports/sql_results).
+Full findings: [docs/sql_analysis.md](docs/sql_analysis.md).
+
+| SQL technique | Where it is used |
+|---|---|
+| `JOIN` / `LEFT JOIN` / `EXISTS` | Clients ↔ regions ↔ applications ↔ loans ↔ transactions |
+| `GROUP BY` + `FILTER`, `CASE` | Funnels, approval rates, pivoting the cohort matrix |
+| Window `SUM/AVG OVER` | Share of total, running totals, 3-month moving average, Pareto curve |
+| `LAG` / `LEAD` | Year-over-year growth, month-over-month MAU, time to the next loan |
+| `RANK` / `ROW_NUMBER` / `NTILE` | Top categories per segment, latest transaction, turnover deciles |
+| `PERCENTILE_CONT` | Median income, median days since last activity |
+| CTEs and `CREATE TABLE AS` | Reusable marts `mart.client_monthly_activity`, `mart.cohort_retention` |
+
+![Cohort retention](reports/figures/cohort_retention_heatmap.png)
+
+**Key findings**
+- **Retention curve:** about 86% of clients are active in the first full month, 81% after 3 months,
+  75% after 6, 64% after 12 and only ~46% after 24 months. The curve is stable across cohort years,
+  so churn is structural, not a one-off.
+- **The channel matters most:** 12-month retention is 75% for salary project clients, 64–65% for
+  branch and mobile app, and only 53% for website and POS partner clients.
+- **Products bind clients:** in the Mass segment, salary clients keep 73% after a year, depositors 64%,
+  while card-only and loan-only clients keep 55–57%.
+- **Turnover is concentrated:** the top 10% of clients generate 37% of card turnover and the top 20% generate 55%.
+- **Credit policy tightened:** mortgage approval fell from ~30–40% (2019–2021) to ~14% (2024–2025),
+  car loans from ~65% to ~45–48%, while average rates rose by 5–7 p.p. with the key rate.
+
+## Conclusions and recommendations
+
+_Will be added at stage 8._

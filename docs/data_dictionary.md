@@ -1,9 +1,9 @@
-# Словарь данных
+# Data dictionary
 
-Все данные синтетические и создаются скриптом `src/bankanalytics/generate_data.py` (seed = 42).
-Отчётная дата портфеля: **30.06.2026**. Период: январь 2019 – июнь 2026.
+All data is synthetic and created by `src/bankanalytics/generate_data.py` (seed = 42).
+Portfolio report date: **2026-06-30**. Period: January 2019 – June 2026.
 
-## Схема связей
+## Relationships
 
 ```
 clients (1) ──< applications (1) ──? loans (1) ──< loan_monthly_snapshots
@@ -12,121 +12,121 @@ clients (1) ──< applications (1) ──? loans (1) ──< loan_monthly_snap
    └──? campaign_ab_test
 ```
 
-## `clients` — клиенты банка (≈40 тыс.)
+## `clients` — bank clients (~40K)
 
-| Поле | Тип | Описание |
+| Field | Type | Description |
 |---|---|---|
-| client_id | int | ID клиента (PK) |
-| registration_date | date | Дата прихода в банк |
-| birth_date | date | Дата рождения |
-| gender | text | Пол (М/Ж) |
-| region | text | Регион (в сырых данных встречается разное написание) |
-| education | text | Образование (есть пропуски) |
-| marital_status | text | Семейное положение |
-| dependents | int | Число иждивенцев |
-| employment_type | text | Тип занятости |
-| industry | text | Отрасль (для работающих) |
-| work_experience_months | int | Стаж на текущем месте, мес. |
-| monthly_income | float | Подтверждённый доход, руб./мес. (есть пропуски и выбросы-опечатки) |
+| client_id | int | Client ID (PK) |
+| registration_date | date | Date the client joined the bank |
+| birth_date | date | Date of birth |
+| gender | text | Gender (M / F) |
+| region | text | Region (spelled inconsistently in the raw data) |
+| education | text | Education (has missing values) |
+| marital_status | text | Marital status |
+| dependents | int | Number of dependents |
+| employment_type | text | Employment type |
+| industry | text | Industry (employed clients only) |
+| work_experience_months | int | Months at the current job |
+| monthly_income | float | Verified monthly income, RUB (has missing values and typo outliers) |
 | segment | text | Mass / Affluent / Premium |
-| acquisition_channel | text | Канал привлечения |
-| is_salary_client | bool | Зарплатный клиент |
-| has_deposit | bool | Есть вклад |
-| deposit_balance | float | Остаток на вкладах, руб. |
-| bureau_score | int | Скоринговый балл БКИ при регистрации (300–850) |
+| acquisition_channel | text | Branch / Mobile app / Website / POS partner / Salary project |
+| is_salary_client | bool | Receives salary through the bank |
+| has_deposit | bool | Has a deposit |
+| deposit_balance | float | Deposit balance, RUB |
+| bureau_score | int | Credit bureau score at registration (300–850) |
 
-## `applications` — кредитные заявки (≈59 тыс.)
+## `applications` — loan applications (~59K)
 
-| Поле | Тип | Описание |
+| Field | Type | Description |
 |---|---|---|
-| application_id | int | ID заявки (PK) |
+| application_id | int | Application ID (PK) |
 | client_id | int | FK → clients |
-| application_date | date | Дата заявки |
-| product_type | text | Продукт: потребкредит, кредитная карта, POS, авто, ипотека, рефинансирование |
-| requested_amount | float | Запрошенная сумма / лимит |
-| term_months | int | Срок (для карты пусто) |
-| interest_rate | float | Ставка, % годовых (зависит от ключевой ставки ЦБ и риска) |
-| channel | text | Канал подачи |
-| age_at_application | float | Возраст на дату заявки |
-| monthly_income | float | Доход |
-| existing_debt_payment | float | Платежи по другим кредитам, руб./мес. |
-| dti | float | Показатель долговой нагрузки (ПДН) с учётом нового кредита |
-| bureau_score | int | Балл БКИ на дату заявки |
-| bki_delinquencies_24m | int | Число просрочек в БКИ за 24 мес. |
-| bki_inquiries_6m | int | Число запросов в БКИ за 6 мес. |
-| n_prev_loans_bank | int | Число предыдущих кредитов в банке |
-| decision | text | Одобрено / Отказ |
-| reject_reason | text | Причина отказа |
-| is_issued | bool | Кредит выдан (клиент воспользовался одобрением) |
+| application_date | date | Application date |
+| product_type | text | Consumer loan, Credit card, POS loan, Car loan, Mortgage, Refinancing |
+| requested_amount | float | Requested amount / card limit |
+| term_months | int | Term (empty for credit cards) |
+| interest_rate | float | Annual rate, % (depends on the key rate and client risk) |
+| channel | text | Application channel |
+| age_at_application | float | Age at application |
+| monthly_income | float | Income |
+| existing_debt_payment | float | Payments on other loans, RUB per month |
+| dti | float | Debt-to-income ratio including the new loan |
+| bureau_score | int | Credit bureau score at application |
+| bki_delinquencies_24m | int | Delinquencies in the credit bureau over 24 months |
+| bki_inquiries_6m | int | Credit bureau inquiries over 6 months |
+| n_prev_loans_bank | int | Previous loans with this bank |
+| decision | text | Approved / Rejected |
+| reject_reason | text | Reason for rejection |
+| is_issued | bool | Loan issued (the client took the approved loan) |
 
-## `loans` — выданные кредиты (≈37 тыс.)
+## `loans` — issued loans (~37K)
 
-| Поле | Тип | Описание |
+| Field | Type | Description |
 |---|---|---|
-| loan_id | int | ID кредита (PK) |
+| loan_id | int | Loan ID (PK) |
 | application_id | int | FK → applications |
 | client_id | int | FK → clients |
-| product_type | text | Продукт |
-| issue_date | date | Дата выдачи |
-| amount | float | Сумма кредита / лимит карты |
-| credit_limit | float | Лимит (только карты) |
-| term_months | int | Срок |
-| interest_rate | float | Ставка, % |
-| monthly_payment | float | Аннуитетный платёж |
-| is_secured | bool | Обеспеченный кредит (авто, ипотека) |
-| status | text | Активен / Просрочка / Дефолт (90+) / Погашен / Досрочно погашен / Закрыт / Списан |
-| close_date | date | Дата закрытия или списания |
-| first_default_mob | int | Месяц жизни кредита (MOB), когда впервые достигнута просрочка 90+ |
-| max_dpd_bucket_ever | text | Худший DPD-бакет за историю |
-| writeoff_amount | float | Сумма списания |
-| recovered_amount | float | Взыскано после списания |
+| product_type | text | Product |
+| issue_date | date | Issue date |
+| amount | float | Loan amount / card limit |
+| credit_limit | float | Limit (credit cards only) |
+| term_months | int | Term |
+| interest_rate | float | Rate, % |
+| monthly_payment | float | Annuity payment |
+| is_secured | bool | Secured loan (car loan, mortgage) |
+| status | text | Active / Delinquent / Default (90+) / Repaid / Prepaid / Closed / Written off |
+| close_date | date | Close or write-off date |
+| first_default_mob | int | Month on book when the loan first reached 90+ days past due |
+| max_dpd_bucket_ever | text | Worst DPD bucket in the loan's history |
+| writeoff_amount | float | Amount written off |
+| recovered_amount | float | Amount recovered after write-off |
 
-## `loan_monthly_snapshots` — помесячные срезы кредитов (≈590 тыс.)
+## `loan_monthly_snapshots` — monthly loan snapshots (~580K)
 
-| Поле | Тип | Описание |
+| Field | Type | Description |
 |---|---|---|
 | loan_id | int | FK → loans |
-| report_month | date | Конец отчётного месяца |
-| mob | int | Month on book: месяц жизни кредита |
-| dpd | int | Дней просрочки на конец месяца |
-| outstanding_principal | float | Остаток основного долга |
-| overdue_amount | float | Просроченная задолженность |
-| scheduled_payment | float | Платёж по графику |
-| actual_payment | float | Фактический платёж |
-| is_written_off | bool | Кредит списан в этом месяце |
+| report_month | date | Month end |
+| mob | int | Month on book: loan age in months |
+| dpd | int | Days past due at month end |
+| outstanding_principal | float | Outstanding principal |
+| overdue_amount | float | Overdue amount |
+| scheduled_payment | float | Scheduled payment |
+| actual_payment | float | Actual payment |
+| is_written_off | bool | Loan written off this month |
 
-## `card_transactions` — транзакции по картам (≈2,7 млн)
+## `card_transactions` — card transactions (~2.7M)
 
-| Поле | Тип | Описание |
+| Field | Type | Description |
 |---|---|---|
-| txn_id | int | ID транзакции |
+| txn_id | int | Transaction ID |
 | client_id | int | FK → clients |
-| txn_datetime | timestamp | Дата и время |
-| amount | float | Сумма, руб. (возвраты отрицательные) |
-| mcc_category | text | Категория покупки |
-| channel | text | POS-терминал / Онлайн / Банкомат |
-| txn_type | text | Покупка / Возврат / Снятие наличных / Перевод |
+| txn_datetime | timestamp | Date and time |
+| amount | float | Amount, RUB (refunds are negative) |
+| mcc_category | text | Merchant category |
+| channel | text | POS terminal / Online / ATM |
+| txn_type | text | Purchase / Refund / Cash withdrawal / Transfer |
 
-## `campaign_ab_test` — A/B-тест кампании (≈12 тыс.)
+## `campaign_ab_test` — campaign A/B test (~12K)
 
-Кампания кросс-продажи кредитной карты, март 2026. Рандомизация 50/50 среди активных клиентов без кредитной карты.
+Credit card cross-sell campaign, March 2026. 50/50 randomization among active clients without a credit card.
 
-| Поле | Тип | Описание |
+| Field | Type | Description |
 |---|---|---|
 | client_id | int | FK → clients |
-| campaign_id | text | ID кампании |
-| assignment_date | date | Дата назначения в группу |
+| campaign_id | text | Campaign ID |
+| assignment_date | date | Date of assignment to a group |
 | group | text | control / treatment |
-| segment | text | Сегмент клиента на дату теста |
-| push_opened | bool | Открыл push (только treatment) |
-| converted_30d | bool | Оформил карту в течение 30 дней |
-| card_spend_30d | float | Траты по новой карте за 30 дней |
+| segment | text | Client segment at the test date |
+| push_opened | bool | Opened the push notification (treatment only) |
+| converted_30d | bool | Opened a credit card within 30 days |
+| card_spend_30d | float | Spend on the new card within 30 days |
 
-## Заложенные проблемы качества (в `data/raw`)
+## Data quality issues added on purpose (in `data/raw`)
 
-* ~2,5% пропусков в `monthly_income`, ~1,5% в `education`;
-* ~0,2% доходов введены ×100 (опечатка в копейках);
-* разное написание регионов («г. Москва», «москва», «СПб», «Татарстан»…);
-* 150 дублей клиентов, ~0,2% дублей транзакций.
+* ~2.5% missing `monthly_income`, ~1.5% missing `education`;
+* ~0.2% of incomes entered ×100 (typo: kopecks instead of rubles);
+* different spellings of regions ("Moscow City", "moscow", "SPb", "Tatarstan", ...);
+* 150 duplicate clients and ~0.2% duplicate transactions.
 
-Запуск с флагом `--clean` генерирует данные без этих проблем.
+Run the generator with `--clean` to get data without these issues.

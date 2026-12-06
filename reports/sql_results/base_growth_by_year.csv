@@ -1,0 +1,9 @@
+year,new_clients,total_clients,yoy_growth_pct,partial_year
+2019,3323,3323,,False
+2020,4673,7996,40.6,False
+2021,5296,13292,13.3,False
+2022,5599,18891,5.7,False
+2023,6182,25073,10.4,False
+2024,6540,31613,5.8,False
+2025,6710,38323,2.6,False
+2026,1677,40000,-75.0,True

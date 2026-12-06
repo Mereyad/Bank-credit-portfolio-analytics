@@ -1,15 +1,15 @@
-"""Загрузка данных в PostgreSQL: RAW → очистка → CORE → проверки качества.
+"""Load data into PostgreSQL: RAW -> cleaning -> CORE -> data quality checks.
 
-Шаги:
-1. создать схемы raw / core / mart              (sql/01_create_schemas.sql)
-2. создать таблицы слоя RAW                      (sql/02_raw_tables.sql)
-3. загрузить parquet-файлы из data/raw в RAW     (команда COPY — самый быстрый способ загрузки)
-4. профилирование: найти проблемы в сырых данных (sql/03_profile_raw.sql)
-5. создать таблицы слоя CORE с ключами           (sql/04_core_tables.sql)
-6. очистить данные и перенести в CORE            (sql/05_transform_raw_to_core.sql)
-7. выполнить проверки качества и вывести отчёт   (sql/06_data_quality_checks.sql)
+Steps:
+1. create schemas raw / core / mart              (sql/01_create_schemas.sql)
+2. create RAW layer tables                       (sql/02_raw_tables.sql)
+3. load parquet files from data/raw into RAW     (COPY, the fastest way to bulk load)
+4. profiling: find issues in the raw data        (sql/03_profile_raw.sql)
+5. create CORE tables with keys                  (sql/04_core_tables.sql)
+6. clean the data and move it to CORE            (sql/05_transform_raw_to_core.sql)
+7. run data quality checks and print the report  (sql/06_data_quality_checks.sql)
 
-Запуск:  python -m bankanalytics.load_postgres
+Run:  python -m bankanalytics.load_postgres
 """
 from __future__ import annotations
 
@@ -34,12 +34,12 @@ RAW_TABLES = {
 
 
 def run_sql_file(cur, name: str) -> None:
-    print(f"→ {name}")
+    print(f"-> {name}")
     cur.execute((SQL_DIR / name).read_text(encoding="utf-8"))
 
 
 def copy_dataframe(cur, df: pd.DataFrame, table: str, chunk_rows: int = 500_000) -> None:
-    """Загружает DataFrame в таблицу через COPY ... FROM STDIN (CSV в памяти)."""
+    """Load a DataFrame into a table with COPY ... FROM STDIN (in-memory CSV)."""
     cols = ", ".join(f'"{c}"' for c in df.columns)
     for start in range(0, len(df), chunk_rows):
         buf = io.StringIO()
@@ -56,7 +56,7 @@ def print_result(cur) -> pd.DataFrame:
 
 
 def run_report(cur, name: str) -> int:
-    """Выполняет все SELECT из файла по очереди, печатает результаты и возвращает число ошибок."""
+    """Run every SELECT in the file, print the results and return the number of failed checks."""
     errors = 0
     for stmt in (SQL_DIR / name).read_text(encoding="utf-8").split(";"):
         body = "\n".join(line for line in stmt.splitlines() if not line.strip().startswith("--")).strip()
@@ -71,35 +71,35 @@ def run_report(cur, name: str) -> int:
 
 def main(raw_dir: Path = RAW_DIR) -> None:
     t0 = time.time()
-    print(f"Подключение: {get_url().split('@')[-1]}")
+    print(f"Connecting to {get_url().split('@')[-1]}")
     with connect() as conn, conn.cursor() as cur:
         run_sql_file(cur, "01_create_schemas.sql")
         run_sql_file(cur, "02_raw_tables.sql")
 
         for file, table in RAW_TABLES.items():
             df = pd.read_parquet(raw_dir / f"{file}.parquet")
-            # целые столбцы с пропусками pandas хранит как float — возвращаем целый тип
+            # pandas stores integer columns with missing values as float: restore the integer type
             for col in df.columns:
                 if df[col].dtype == "float64" and col in {"term_months", "first_default_mob"}:
                     df[col] = df[col].astype("Int64")
             copy_dataframe(cur, df, f"raw.{table}")
-            print(f"   raw.{table:<24} {len(df):>10,} строк")
+            print(f"   raw.{table:<24} {len(df):>10,} rows")
 
-        print("\nПрофилирование сырых данных (проблемы до очистки):")
+        print("\nRaw data profiling (issues before cleaning):")
         run_report(cur, "03_profile_raw.sql")
 
         run_sql_file(cur, "04_core_tables.sql")
         run_sql_file(cur, "05_transform_raw_to_core.sql")
         conn.commit()
 
-        print("\nПроверки качества данных после очистки:")
+        print("\nData quality checks after cleaning:")
         errors = run_report(cur, "06_data_quality_checks.sql")
-    print(f"Готово за {time.time() - t0:.0f} c")
+    print(f"Done in {time.time() - t0:.0f} s")
     if errors:
-        raise SystemExit(f"Проверки качества не пройдены: {errors}")
+        raise SystemExit(f"Data quality checks failed: {errors}")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Загрузка данных в PostgreSQL")
-    parser.add_argument("--raw-dir", type=Path, default=RAW_DIR, help="папка с parquet-файлами")
+    parser = argparse.ArgumentParser(description="Load data into PostgreSQL")
+    parser.add_argument("--raw-dir", type=Path, default=RAW_DIR, help="folder with parquet files")
     main(parser.parse_args().raw_dir)

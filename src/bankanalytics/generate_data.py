@@ -1,24 +1,24 @@
-"""Генератор синтетических данных розничного банка.
+"""Synthetic retail bank data generator.
 
-Данные синтетические, но не «случайный шум»: в них заложена причинно-следственная
-логика, которую потом должна обнаружить аналитика.
+The data is synthetic but not random noise: it contains cause-and-effect logic
+that the analysis is expected to discover.
 
-* Риск дефолта зависит от кредитного рейтинга БКИ, долговой нагрузки (DTI), дохода,
-  возраста, занятости, продукта, канала привлечения, региона и скрытого
-  (ненаблюдаемого) фактора. Поэтому различия по сегментам видны, но не идеальны.
-* Просрочка развивается помесячно по марковской цепочке DPD-бакетов
-  (0 → 1-30 → 31-60 → 61-90 → 90+ → списание) с выздоровлениями (cure).
-  Отсюда получаются реалистичные roll-rate матрицы и vintage-кривые.
-* Макро-шоки: COVID (2020), стресс 2022 года и период высокой ключевой ставки
-  (2024–2025). Поколения кредитов, выданных перед шоками, хуже остальных.
-* Ценообразование зависит от ключевой ставки и риска клиента.
-* Политика одобрения ужесточается после шока 2022 года.
-* Клиенты уходят в отток (churn), транзакционная активность зависит от сегмента.
-* Есть рандомизированный A/B-тест маркетинговой кампании с истинным эффектом.
-* В «сырые» данные специально внесены проблемы качества (пропуски, дубли,
-  опечатки, разное написание регионов), которые чистятся на этапе EDA.
+* Default risk depends on the credit bureau score, debt-to-income (DTI), income,
+  age, employment, product, acquisition channel, region and a hidden
+  (unobserved) factor, so segment differences are visible but not perfect.
+* Delinquency evolves monthly as a Markov chain of DPD buckets
+  (0 -> 1-30 -> 31-60 -> 61-90 -> 90+ -> write-off) with cures.
+  This produces realistic roll-rate matrices and vintage curves.
+* Macro shocks: COVID (2020), the 2022 stress and the high key rate period
+  (2024-2025). Loans issued just before a shock perform worse.
+* Pricing depends on the central bank key rate and on client risk.
+* The approval policy is tightened after the 2022 shock.
+* Clients churn; card activity depends on the segment.
+* A randomized A/B test of a marketing campaign with a true effect is included.
+* Data quality issues (missing values, duplicates, typos, different spellings
+  of regions) are deliberately added to the raw data and cleaned later.
 
-Запуск:  python -m bankanalytics.generate_data --clients 40000
+Run:  python -m bankanalytics.generate_data --clients 40000
 """
 from __future__ import annotations
 
@@ -33,57 +33,57 @@ import pandas as pd
 from bankanalytics.config import RAW_DIR, RECOVERY_RATE, REPORT_DATE, SEED, START_DATE
 
 # ---------------------------------------------------------------------------
-# Справочники
+# Reference lists
 # ---------------------------------------------------------------------------
-# (регион, доля клиентов, надбавка к риску, коэффициент дохода)
+# (region, share of clients, risk add-on, income multiplier)
 REGIONS = [
-    ("Москва", 0.17, -0.20, 1.65),
-    ("Санкт-Петербург", 0.09, -0.12, 1.30),
-    ("Московская область", 0.08, -0.08, 1.25),
-    ("Краснодарский край", 0.06, 0.05, 0.95),
-    ("Свердловская область", 0.05, 0.00, 1.00),
-    ("Республика Татарстан", 0.045, -0.05, 1.00),
-    ("Новосибирская область", 0.04, 0.02, 0.95),
-    ("Нижегородская область", 0.035, 0.05, 0.90),
-    ("Ростовская область", 0.035, 0.10, 0.85),
-    ("Самарская область", 0.035, 0.05, 0.90),
-    ("Челябинская область", 0.03, 0.10, 0.88),
-    ("Республика Башкортостан", 0.03, 0.08, 0.88),
-    ("Красноярский край", 0.03, 0.05, 1.05),
-    ("Пермский край", 0.025, 0.10, 0.88),
-    ("Воронежская область", 0.025, 0.02, 0.85),
-    ("Приморский край", 0.02, 0.15, 1.00),
-    ("Иркутская область", 0.02, 0.15, 0.95),
-    ("Омская область", 0.02, 0.12, 0.85),
-    ("Хабаровский край", 0.015, 0.10, 1.05),
-    ("Республика Дагестан", 0.02, 0.35, 0.70),
+    ("Moscow", 0.17, -0.20, 1.65),
+    ("Saint Petersburg", 0.09, -0.12, 1.30),
+    ("Moscow Oblast", 0.08, -0.08, 1.25),
+    ("Krasnodar Krai", 0.06, 0.05, 0.95),
+    ("Sverdlovsk Oblast", 0.05, 0.00, 1.00),
+    ("Republic of Tatarstan", 0.045, -0.05, 1.00),
+    ("Novosibirsk Oblast", 0.04, 0.02, 0.95),
+    ("Nizhny Novgorod Oblast", 0.035, 0.05, 0.90),
+    ("Rostov Oblast", 0.035, 0.10, 0.85),
+    ("Samara Oblast", 0.035, 0.05, 0.90),
+    ("Chelyabinsk Oblast", 0.03, 0.10, 0.88),
+    ("Republic of Bashkortostan", 0.03, 0.08, 0.88),
+    ("Krasnoyarsk Krai", 0.03, 0.05, 1.05),
+    ("Perm Krai", 0.025, 0.10, 0.88),
+    ("Voronezh Oblast", 0.025, 0.02, 0.85),
+    ("Primorsky Krai", 0.02, 0.15, 1.00),
+    ("Irkutsk Oblast", 0.02, 0.15, 0.95),
+    ("Omsk Oblast", 0.02, 0.12, 0.85),
+    ("Khabarovsk Krai", 0.015, 0.10, 1.05),
+    ("Republic of Dagestan", 0.02, 0.35, 0.70),
 ]
 
-EDUCATION = ["Среднее", "Среднее специальное", "Неоконченное высшее", "Высшее", "Два высших / учёная степень"]
+EDUCATION = ["Secondary", "Vocational", "Incomplete higher", "Higher", "Postgraduate"]
 EDU_P = [0.11, 0.33, 0.08, 0.43, 0.05]
 EDU_INCOME = np.array([0.75, 0.85, 0.90, 1.15, 1.45])
 EDU_RISK = np.array([0.25, 0.12, 0.10, -0.10, -0.25])
 
-MARITAL = ["Холост / не замужем", "Женат / замужем", "Гражданский брак", "Разведён(а)", "Вдовец / вдова"]
+MARITAL = ["Single", "Married", "Civil partnership", "Divorced", "Widowed"]
 MARITAL_P = [0.30, 0.45, 0.10, 0.12, 0.03]
 MARITAL_RISK = np.array([0.08, -0.10, 0.05, 0.15, 0.0])
 
-EMPLOYMENT = ["Найм (частный сектор)", "Госслужба", "ИП / самозанятый", "Пенсионер", "Студент", "Не работает"]
+EMPLOYMENT = ["Private sector employee", "Public sector employee", "Self-employed", "Retired", "Student", "Unemployed"]
 EMP_RISK = np.array([0.0, -0.30, 0.30, -0.05, 0.25, 0.80])
 EMP_INCOME = np.array([1.0, 0.95, 1.20, 0.55, 0.40, 0.35])
 
-INDUSTRY = ["Торговля", "Производство", "IT и связь", "Финансы", "Строительство", "Транспорт и логистика",
-            "Образование", "Здравоохранение", "Госуправление", "Сельское хозяйство", "HoReCa", "Прочее"]
+INDUSTRY = ["Retail trade", "Manufacturing", "IT & telecom", "Finance", "Construction", "Transport & logistics",
+            "Education", "Healthcare", "Public administration", "Agriculture", "HoReCa", "Other"]
 IND_P = [0.17, 0.13, 0.08, 0.05, 0.08, 0.08, 0.08, 0.08, 0.07, 0.04, 0.06, 0.08]
 
-CHANNELS = ["Отделение", "Мобильное приложение", "Сайт", "Партнёр (POS)", "Зарплатный проект"]
+CHANNELS = ["Branch", "Mobile app", "Website", "POS partner", "Salary project"]
 CHANNEL_P = [0.30, 0.25, 0.15, 0.15, 0.15]
 CHANNEL_RISK = np.array([0.0, 0.10, 0.20, 0.30, -0.35])
 
-PRODUCTS = ["Потребительский кредит", "Кредитная карта", "POS-кредит", "Автокредит", "Ипотека", "Рефинансирование"]
+PRODUCTS = ["Consumer loan", "Credit card", "POS loan", "Car loan", "Mortgage", "Refinancing"]
 PROD_RISK = np.array([0.0, -0.05, 0.35, -0.55, -1.40, 0.15])
-PROD_BASE_RATE_SPREAD = np.array([9.0, 16.0, 14.0, 6.0, 2.0, 7.0])  # спред к ключевой ставке, п.п.
-PROD_AMOUNT_MULT = np.array([6.0, 2.0, 1.2, 15.0, 60.0, 7.0])  # сумма ~ доход * множитель
+PROD_BASE_RATE_SPREAD = np.array([9.0, 16.0, 14.0, 6.0, 2.0, 7.0])  # spread over the key rate, p.p.
+PROD_AMOUNT_MULT = np.array([6.0, 2.0, 1.2, 15.0, 60.0, 7.0])  # amount ~ income * multiplier
 PROD_TERMS = [
     [12, 24, 36, 48, 60],
     [0],
@@ -100,11 +100,11 @@ PROD_TERM_P = [
     [0.25, 0.30, 0.45],
     [0.20, 0.35, 0.25, 0.20],
 ]
-PROD_CUTOFF = np.array([560, 570, 520, 600, 650, 590])  # минимальный скор БКИ для одобрения
+PROD_CUTOFF = np.array([560, 570, 520, 600, 650, 590])  # minimum bureau score for approval
 
-MCC = ["Супермаркеты", "Рестораны и кафе", "Транспорт", "АЗС", "Маркетплейсы", "Аптеки и здоровье",
-       "Одежда и обувь", "Путешествия", "ЖКХ и связь", "Развлечения", "Электроника", "Снятие наличных",
-       "Переводы"]
+MCC = ["Supermarkets", "Restaurants & cafes", "Transport", "Gas stations", "Marketplaces", "Pharmacy & health",
+       "Clothing & shoes", "Travel", "Utilities & telecom", "Entertainment", "Electronics", "Cash withdrawal",
+       "Transfers"]
 MCC_P = np.array([0.30, 0.11, 0.08, 0.06, 0.12, 0.05, 0.04, 0.015, 0.06, 0.03, 0.015, 0.06, 0.05])
 MCC_MEDIAN = np.array([900, 1100, 120, 2200, 2100, 750, 3800, 18000, 3200, 1500, 9500, 6000, 4500])
 MCC_SIGMA = np.array([0.8, 0.7, 0.6, 0.4, 0.9, 0.8, 0.7, 0.9, 0.6, 0.8, 0.9, 0.7, 1.0])
@@ -121,7 +121,7 @@ class GenConfig:
 
 
 # ---------------------------------------------------------------------------
-# Макро-окружение
+# Macro environment
 # ---------------------------------------------------------------------------
 def month_index(dates: pd.Series | pd.DatetimeIndex, start: pd.Timestamp) -> np.ndarray:
     d = pd.DatetimeIndex(dates)
@@ -129,7 +129,7 @@ def month_index(dates: pd.Series | pd.DatetimeIndex, start: pd.Timestamp) -> np.
 
 
 def key_rate_by_month(n_months: int) -> np.ndarray:
-    """Упрощённая траектория ключевой ставки ЦБ (%, помесячно с января 2019)."""
+    """Simplified path of the central bank key rate (%, monthly from January 2019)."""
     points = {0: 7.75, 6: 7.5, 9: 7.0, 11: 6.25, 13: 6.0, 17: 4.5, 25: 4.5, 27: 5.0, 30: 6.5,
               33: 7.5, 35: 8.5, 37: 9.5, 38: 20.0, 40: 14.0, 41: 11.0, 42: 9.5, 44: 7.5,
               54: 8.5, 55: 12.0, 57: 13.0, 58: 15.0, 59: 16.0, 66: 18.0, 68: 19.0, 69: 21.0,
@@ -143,23 +143,23 @@ def key_rate_by_month(n_months: int) -> np.ndarray:
 
 
 def macro_stress_by_month(n_months: int) -> np.ndarray:
-    """Множитель к вероятности выхода в просрочку по календарным месяцам."""
+    """Multiplier to the probability of missing a payment, by calendar month."""
     stress = np.ones(n_months)
-    stress[15:21] = 1.5    # COVID: апрель–сентябрь 2020
-    stress[38:46] = 1.8    # шок 2022: март–октябрь 2022
-    stress[67:78] = 1.25   # высокая ставка: август 2024 – июнь 2025
+    stress[15:21] = 1.5    # COVID: April-September 2020
+    stress[38:46] = 1.8    # 2022 shock: March-October 2022
+    stress[67:78] = 1.25   # high key rate: August 2024 - June 2025
     return stress
 
 
 # ---------------------------------------------------------------------------
-# Клиенты
+# Clients
 # ---------------------------------------------------------------------------
 def generate_clients(cfg: GenConfig, rng: np.random.Generator) -> pd.DataFrame:
     n = cfg.n_clients
     start = pd.Timestamp(cfg.start_date)
     report = pd.Timestamp(cfg.report_date)
 
-    # Клиентская база растёт со временем: дата регистрации смещена к концу периода
+    # The client base grows over time: registration dates are skewed towards the end of the period
     span_days = (report - pd.DateOffset(months=3) - start).days
     reg = start + pd.to_timedelta((rng.random(n) ** 0.8) * span_days, unit="D")
     reg = pd.DatetimeIndex(reg).normalize()
@@ -168,7 +168,7 @@ def generate_clients(cfg: GenConfig, rng: np.random.Generator) -> pd.DataFrame:
     birth = reg - pd.to_timedelta(age_at_reg * 365.25, unit="D")
     age_now = (report - birth).days / 365.25
 
-    gender = rng.choice(["М", "Ж"], n, p=[0.46, 0.54])
+    gender = rng.choice(["M", "F"], n, p=[0.46, 0.54])
 
     reg_idx = rng.choice(len(REGIONS), n, p=np.array([r[1] for r in REGIONS]) / sum(r[1] for r in REGIONS))
     region_risk = np.array([r[2] for r in REGIONS])[reg_idx]
@@ -190,13 +190,13 @@ def generate_clients(cfg: GenConfig, rng: np.random.Generator) -> pd.DataFrame:
     work_exp = np.where(np.isin(emp, [0, 1, 2]),
                         np.clip(rng.gamma(2.0, 30, n), 1, (age_at_reg - 17) * 12), 0).round().astype(int)
 
-    # Доход: логнормальный, зависит от образования, региона, возраста и занятости
+    # Income: lognormal, depends on education, region, age and employment
     age_curve = 1 + 0.35 * np.exp(-((age_at_reg - 42) / 14) ** 2)
     income = (52_000 * EDU_INCOME[edu] * region_income * age_curve * EMP_INCOME[emp]
               * rng.lognormal(0, 0.45, n))
     income = np.round(np.clip(income, 12_000, 3_000_000), -2)
 
-    latent = rng.normal(0, 1, n)  # скрытый риск-фактор (не наблюдается банком)
+    latent = rng.normal(0, 1, n)  # hidden risk factor (not observed by the bank)
     bureau = (650 - 48 * latent - 25 * EDU_RISK[edu] * 4 + 12 * np.log(income / 52_000)
               + rng.normal(0, 45, n))
     bureau = np.clip(bureau, 300, 850).round().astype(int)
@@ -230,7 +230,7 @@ def generate_clients(cfg: GenConfig, rng: np.random.Generator) -> pd.DataFrame:
         "deposit_balance": deposit_balance,
         "bureau_score": bureau,
     })
-    # служебные (скрытые) поля: используются генератором, в выгрузку не попадают
+    # helper (hidden) fields: used by the generator, not exported
     clients["_latent"] = latent
     clients["_age_reg"] = age_at_reg
     clients["_age_now"] = age_now
@@ -240,7 +240,7 @@ def generate_clients(cfg: GenConfig, rng: np.random.Generator) -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------------------
-# Заявки и кредиты
+# Applications and loans
 # ---------------------------------------------------------------------------
 def annuity_payment(principal: np.ndarray, annual_rate: np.ndarray, term: np.ndarray) -> np.ndarray:
     i = annual_rate / 100 / 12
@@ -260,7 +260,7 @@ def generate_applications(cfg: GenConfig, clients: pd.DataFrame, rng: np.random.
     c = clients.iloc[idx].reset_index(drop=True)
     m = len(c)
 
-    # дата заявки: между регистрацией и отчётной датой (первая заявка часто сразу при регистрации)
+    # application date: between registration and report date (the first one is often right at registration)
     days_avail = (report - pd.Timedelta(days=5) - c["registration_date"]).dt.days.to_numpy()
     first = np.r_[True, idx[1:] != idx[:-1]]
     frac = np.where(first & (rng.random(m) < 0.6), rng.random(m) * 0.05, rng.random(m))
@@ -270,7 +270,7 @@ def generate_applications(cfg: GenConfig, clients: pd.DataFrame, rng: np.random.
     income = c["monthly_income"].to_numpy()
     segment = c["segment"].to_numpy()
 
-    # выбор продукта зависит от сегмента и возраста
+    # product choice depends on segment and age
     base_p = np.array([0.33, 0.27, 0.17, 0.08, 0.06, 0.09])
     prod = np.empty(m, dtype=int)
     for seg, adj in {"Mass": [1.0, 1.0, 1.3, 0.7, 0.5, 1.0],
@@ -296,39 +296,39 @@ def generate_applications(cfg: GenConfig, clients: pd.DataFrame, rng: np.random.
     t_idx = month_index(pd.DatetimeIndex(app_date), start)
     latent = c["_latent"].to_numpy()
 
-    # бюро-скор на дату заявки чуть «гуляет» относительно скора при регистрации
+    # bureau score at application drifts slightly from the score at registration
     bureau = np.clip(c["bureau_score"].to_numpy() + rng.normal(0, 18, m), 300, 850).round().astype(int)
     bki_delinq_24m = rng.poisson(np.exp(-1.2 + 0.85 * latent))
     bki_inquiries_6m = rng.poisson(np.exp(0.2 + 0.35 * latent + 0.3 * (prod == 2)))
     existing_debt_payment = income * np.clip(rng.gamma(1.4, 0.12, m) * np.exp(0.25 * latent), 0, 0.9)
 
-    # процентная ставка: ключевая ставка + продуктовый спред + риск-премия
+    # interest rate: key rate + product spread + risk premium
     risk_premium = np.clip((680 - bureau) / 25, -3, 8)
     rate = key_rate[t_idx] * 0.6 + PROD_BASE_RATE_SPREAD[prod] + risk_premium + rng.normal(0, 1.0, m)
-    rate = np.where(prod == 4, np.clip(rate, 5.5, 22), rate)  # льготные программы ипотеки
+    rate = np.where(prod == 4, np.clip(rate, 5.5, 22), rate)  # subsidized mortgage programs
     rate = np.round(np.clip(rate, 4.9, 49.9), 1)
 
     card_limit = np.where(prod == 1, amount, 0)
     new_payment = np.where(prod == 1, 0.05 * card_limit * 0.5, annuity_payment(amount, rate, term))
     dti = (existing_debt_payment + new_payment) / income
 
-    # политика одобрения: cut-off по скору + лимит нагрузки; ужесточение после шока 2022
+    # approval policy: score cut-off + DTI limit; tightened after the 2022 shock
     tighten = np.where((t_idx >= 38) & (t_idx <= 50), 25, 0) + np.where(t_idx >= 66, 10, 0)
     score_ok = bureau >= PROD_CUTOFF[prod] + tighten
-    dti_limit = np.where(t_idx >= 60, 0.65, 0.75)  # регуляторные ограничения ПДН
+    dti_limit = np.where(t_idx >= 60, 0.65, 0.75)  # regulatory DTI limits
     dti_ok = dti <= dti_limit
     delinq_ok = bki_delinq_24m <= 2
     approved = score_ok & dti_ok & delinq_ok
-    # ручной андеррайтинг: часть пограничных одобряется, часть «хороших» отклоняется
+    # manual underwriting: some borderline cases approved, some "good" ones rejected
     approved = np.where(~approved & (rng.random(m) < 0.06), True, approved)
     approved = np.where(approved & (rng.random(m) < 0.04), False, approved)
 
     reject_reason = np.select(
         [approved, ~delinq_ok, ~score_ok, ~dti_ok],
-        [None, "Негативная кредитная история", "Низкий скоринговый балл", "Высокая долговая нагрузка (ПДН)"],
-        "Решение андеррайтера",
+        [None, "Negative credit history", "Low credit score", "High debt burden (DTI)"],
+        "Underwriter decision",
     )
-    # не все одобренные заявки клиенты забирают
+    # not every approved application is taken up by the client
     issued = approved & (rng.random(m) < np.where(prod == 1, 0.80, 0.88))
 
     apps = pd.DataFrame({
@@ -347,7 +347,7 @@ def generate_applications(cfg: GenConfig, clients: pd.DataFrame, rng: np.random.
         "bureau_score": bureau,
         "bki_delinquencies_24m": bki_delinq_24m,
         "bki_inquiries_6m": bki_inquiries_6m,
-        "decision": np.where(approved, "Одобрено", "Отказ"),
+        "decision": np.where(approved, "Approved", "Rejected"),
         "reject_reason": reject_reason,
         "is_issued": issued,
     })
@@ -362,7 +362,7 @@ def generate_applications(cfg: GenConfig, clients: pd.DataFrame, rng: np.random.
 
 
 def true_risk_logit(apps: pd.DataFrame) -> np.ndarray:
-    """«Истинный» лог-риск кредита: именно его пытается восстановить скоринг."""
+    """The "true" log-risk of a loan: this is what a scoring model tries to recover."""
     age = apps["age_at_application"].to_numpy()
     age_eff = np.where(age < 25, 0.45, np.where(age < 30, 0.2, np.where(age > 65, 0.15, 0.0)))
     z = (
@@ -381,7 +381,7 @@ def true_risk_logit(apps: pd.DataFrame) -> np.ndarray:
 
 
 # ---------------------------------------------------------------------------
-# Помесячная симуляция жизни кредита
+# Monthly simulation of the loan life cycle
 # ---------------------------------------------------------------------------
 def simulate_loans(cfg: GenConfig, apps: pd.DataFrame, rng: np.random.Generator):
     start = pd.Timestamp(cfg.start_date)
@@ -404,22 +404,22 @@ def simulate_loans(cfg: GenConfig, apps: pd.DataFrame, rng: np.random.Generator)
     pay = annuity_payment(principal, rate, np.where(is_card, 36, term))
     i_m = rate / 100 / 12
 
-    # индивидуальный шок (потеря работы, болезнь и т.п.) — не наблюдается ни банком, ни БКИ
+    # individual shock (job loss, illness, etc.) - observed neither by the bank nor by the bureau
     z = true_risk_logit(loans) + rng.normal(0, 1.0, n)
-    r = np.exp(z)  # относительный риск
+    r = np.exp(z)  # relative risk
     loans["_true_r"] = r
 
-    base01 = 0.0042                      # базовая месячная вероятность пропуска платежа
+    base01 = 0.0042                      # base monthly probability of missing a payment
     roll = {1: 0.30, 2: 0.55, 3: 0.68, 4: 0.82, 5: 0.88, 6: 0.92}
     cure_share = {1: 0.82, 2: 0.55, 3: 0.35, 4: 0.12, 5: 0.08, 6: 0.05}
 
-    horizon = n_months - 1 - issue_t      # сколько месяцев кредит наблюдается до отчётной даты
+    horizon = n_months - 1 - issue_t      # months the loan is observed before the report date
     max_h = int(horizon.max())
 
-    state_m = np.zeros(n, dtype=int)      # число пропущенных платежей подряд (0 = текущий)
+    state_m = np.zeros(n, dtype=int)      # consecutive missed payments (0 = current)
     paid_k = np.zeros(n, dtype=int)
     alive = np.ones(n, dtype=bool)
-    status = np.full(n, "Активен", dtype=object)
+    status = np.full(n, "Active", dtype=object)
     close_t = np.full(n, -1)
     first_def_mob = np.full(n, -1)
     max_dpd_bucket = np.zeros(n, dtype=int)
@@ -469,12 +469,12 @@ def simulate_loans(cfg: GenConfig, apps: pd.DataFrame, rng: np.random.Generator)
         state_m[ids] = new_m
         paid_k[ids] = np.minimum(paid_k[ids] + paid_now, term[ids])
 
-        # первый выход в дефолт (90+)
+        # first entry into default (90+)
         newly_def = (new_m >= 4) & (first_def_mob[ids] < 0)
         first_def_mob[ids[newly_def]] = mob
         max_dpd_bucket[ids] = np.maximum(max_dpd_bucket[ids], np.minimum(new_m, 4))
 
-        # остаток долга
+        # outstanding balance
         k = paid_k[ids]
         n_term = term[ids]
         ii = i_m[ids]
@@ -488,8 +488,8 @@ def simulate_loans(cfg: GenConfig, apps: pd.DataFrame, rng: np.random.Generator)
         actual = np.where(card, np.where(paid_now > 0, sched * paid_now * rng.uniform(1, 2.5, len(ids)), 0),
                           sched * paid_now)
 
-        # события закрытия
-        # списание: часть кредитов списывается после 180+ дней, остальные — после 360+
+        # closing events
+        # write-off: some loans are written off after 180+ days, the rest after 360+
         wo = ((new_m >= 7) & (rng.random(len(ids)) < 0.12)) | (new_m >= 13)
         closed = (~card) & (paid_k[ids] >= n_term) & ~wo
         prepay = (new_m == 0) & (rng.random(len(ids)) < prepay_base[ids]) & ~wo & ~closed
@@ -512,8 +512,8 @@ def simulate_loans(cfg: GenConfig, apps: pd.DataFrame, rng: np.random.Generator)
             "is_written_off": wo,
         }))
 
-        for mask, label in [(wo, "Списан"), (closed, "Погашен"), (prepay, "Досрочно погашен"),
-                            (card_close, "Закрыт")]:
+        for mask, label in [(wo, "Written off"), (closed, "Repaid"), (prepay, "Prepaid"),
+                            (card_close, "Closed")]:
             if mask.any():
                 alive[ids[mask]] = False
                 status[ids[mask]] = label
@@ -524,10 +524,10 @@ def simulate_loans(cfg: GenConfig, apps: pd.DataFrame, rng: np.random.Generator)
     snaps["report_month"] = month_ends[snaps["_t"].to_numpy()]
     snaps = snaps.drop(columns="_t")
 
-    # итоговые признаки по кредиту
+    # final loan attributes
     in_default_now = alive & (state_m >= 4)
-    status = np.where(in_default_now, "Дефолт (90+)", status)
-    status = np.where(alive & (state_m.astype(int) > 0) & (state_m < 4), "Просрочка", status)
+    status = np.where(in_default_now, "Default (90+)", status)
+    status = np.where(alive & (state_m.astype(int) > 0) & (state_m < 4), "Delinquent", status)
 
     recov = np.array([RECOVERY_RATE[PRODUCTS[p]] for p in prod])
     recov = np.clip(recov + rng.normal(0, 0.08, n), 0, 0.95)
@@ -555,7 +555,7 @@ def simulate_loans(cfg: GenConfig, apps: pd.DataFrame, rng: np.random.Generator)
 
 
 # ---------------------------------------------------------------------------
-# Транзакции и отток
+# Transactions and churn
 # ---------------------------------------------------------------------------
 def generate_transactions(cfg: GenConfig, clients: pd.DataFrame, rng: np.random.Generator):
     report = pd.Timestamp(cfg.report_date)
@@ -563,9 +563,9 @@ def generate_transactions(cfg: GenConfig, clients: pd.DataFrame, rng: np.random.
     seg = clients["segment"].to_numpy()
     lam = np.select([seg == "Premium", seg == "Affluent"], [7.0, 4.0], 2.2) * rng.lognormal(0, 0.5, n)
 
-    # отток: экспоненциальное время жизни, зарплатные клиенты и держатели депозитов уходят реже
+    # churn: exponential lifetime; salary clients and depositors churn less
     mean_life = 34 * np.where(clients["is_salary_client"], 2.2, 1.0) * np.where(clients["has_deposit"], 1.5, 1.0)
-    mean_life = mean_life * np.where(clients["acquisition_channel"].isin(["Сайт", "Партнёр (POS)"]), 0.6, 1.0)
+    mean_life = mean_life * np.where(clients["acquisition_channel"].isin(["Website", "POS partner"]), 0.6, 1.0)
     life_m = rng.exponential(mean_life)
     churn_date = clients["registration_date"] + pd.to_timedelta(life_m * 30.4, unit="D")
     churned = churn_date < report - pd.Timedelta(days=60)
@@ -583,11 +583,11 @@ def generate_transactions(cfg: GenConfig, clients: pd.DataFrame, rng: np.random.
     seg_mult = np.select([seg_rep == "Premium", seg_rep == "Affluent"], [2.6, 1.6], 1.0)
     amount = MCC_MEDIAN[cat] * seg_mult * rng.lognormal(0, MCC_SIGMA[cat])
     amount = np.round(np.clip(amount, 10, 2_000_000), 2)
-    channel = np.where(cat == 11, "Банкомат",
-                       np.where(np.isin(cat, [4, 8, 12]) | (rng.random(len(cid)) < 0.15), "Онлайн", "POS-терминал"))
-    txn_type = np.where(cat == 11, "Снятие наличных", np.where(cat == 12, "Перевод", "Покупка"))
-    refund = (txn_type == "Покупка") & (rng.random(len(cid)) < 0.012)
-    txn_type = np.where(refund, "Возврат", txn_type)
+    channel = np.where(cat == 11, "ATM",
+                       np.where(np.isin(cat, [4, 8, 12]) | (rng.random(len(cid)) < 0.15), "Online", "POS terminal"))
+    txn_type = np.where(cat == 11, "Cash withdrawal", np.where(cat == 12, "Transfer", "Purchase"))
+    refund = (txn_type == "Purchase") & (rng.random(len(cid)) < 0.012)
+    txn_type = np.where(refund, "Refund", txn_type)
     amount = np.where(refund, -amount, amount)
 
     tx = pd.DataFrame({
@@ -603,17 +603,17 @@ def generate_transactions(cfg: GenConfig, clients: pd.DataFrame, rng: np.random.
 
 
 # ---------------------------------------------------------------------------
-# A/B-тест маркетинговой кампании
+# Marketing campaign A/B test
 # ---------------------------------------------------------------------------
 def generate_ab_test(cfg: GenConfig, clients: pd.DataFrame, churned: np.ndarray, loans: pd.DataFrame,
                      rng: np.random.Generator) -> pd.DataFrame:
-    """Кампания по кросс-продаже кредитной карты (push + персональная ставка), март 2026.
+    """Credit card cross-sell campaign (push + personal rate), March 2026.
 
-    Рандомизация 50/50 среди активных клиентов без кредитной карты. Истинный эффект:
-    +1.3 п.п. к конверсии в среднем, сильнее в сегменте Mass, почти нулевой у Premium.
+    50/50 randomization among active clients without a credit card. True effect:
+    about +1.3 p.p. conversion on average, stronger in Mass, almost zero in Premium.
     """
     campaign_start = pd.Timestamp("2026-03-01")
-    has_card = set(loans.loc[loans["product_type"] == "Кредитная карта", "client_id"])
+    has_card = set(loans.loc[loans["product_type"] == "Credit card", "client_id"])
     elig = clients[(~churned) & (clients["registration_date"] < campaign_start - pd.Timedelta(days=90))
                    & (~clients["client_id"].isin(has_card))].copy()
     m = len(elig)
@@ -638,27 +638,27 @@ def generate_ab_test(cfg: GenConfig, clients: pd.DataFrame, churned: np.ndarray,
 
 
 # ---------------------------------------------------------------------------
-# Проблемы качества данных (для демонстрации очистки)
+# Data quality issues (to demonstrate cleaning)
 # ---------------------------------------------------------------------------
 def inject_quality_issues(clients: pd.DataFrame, tx: pd.DataFrame, rng: np.random.Generator):
     clients = clients.copy()
     n = len(clients)
-    # 1) пропуски дохода и образования
+    # 1) missing income and education
     clients.loc[rng.random(n) < 0.025, "monthly_income"] = np.nan
     clients.loc[rng.random(n) < 0.015, "education"] = None
-    # 2) доход введён в копейках (×100) — грубые выбросы
+    # 2) income entered in kopecks (x100) - gross outliers
     typo = rng.random(n) < 0.002
     clients.loc[typo, "monthly_income"] = clients.loc[typo, "monthly_income"] * 100
-    # 3) разное написание регионов
-    variants = {"Москва": ["москва", "г. Москва", "Москва "], "Санкт-Петербург": ["СПб", "г. Санкт-Петербург"],
-                "Республика Татарстан": ["Татарстан"], "Республика Башкортостан": ["Башкортостан"]}
+    # 3) different spellings of regions
+    variants = {"Moscow": ["moscow", "Moscow City", "Moscow "], "Saint Petersburg": ["SPb", "St. Petersburg"],
+                "Republic of Tatarstan": ["Tatarstan"], "Republic of Bashkortostan": ["Bashkortostan"]}
     for canon, alts in variants.items():
         mask = (clients["region"] == canon) & (rng.random(n) < 0.05)
         clients.loc[mask, "region"] = rng.choice(alts, mask.sum())
-    # 4) дубли клиентов (повторная выгрузка из CRM)
+    # 4) duplicate clients (repeated CRM export)
     dups = clients.sample(150, random_state=1)
     clients = pd.concat([clients, dups], ignore_index=True)
-    # 5) дубли транзакций (повторная загрузка процессинга)
+    # 5) duplicate transactions (repeated processing load)
     tx_dups = tx.sample(frac=0.002, random_state=2)
     tx = pd.concat([tx, tx_dups], ignore_index=True).sort_values("txn_datetime", kind="stable")
     return clients, tx.reset_index(drop=True)
@@ -691,17 +691,17 @@ def main(cfg: GenConfig) -> dict[str, pd.DataFrame]:
     }
     for name, df in tables.items():
         df.to_parquet(cfg.out_dir / f"{name}.parquet", index=False)
-        print(f"  {name:<24} {len(df):>10,} строк")
-    print(f"Готово за {time.time() - t0:.1f} c → {cfg.out_dir}")
+        print(f"  {name:<24} {len(df):>10,} rows")
+    print(f"Done in {time.time() - t0:.1f} s -> {cfg.out_dir}")
     return tables
 
 
 def cli() -> None:
-    p = argparse.ArgumentParser(description="Генерация синтетических данных банка")
+    p = argparse.ArgumentParser(description="Generate synthetic bank data")
     p.add_argument("--clients", type=int, default=GenConfig.n_clients)
     p.add_argument("--seed", type=int, default=SEED)
     p.add_argument("--out", type=Path, default=RAW_DIR)
-    p.add_argument("--clean", action="store_true", help="не вносить проблемы качества данных")
+    p.add_argument("--clean", action="store_true", help="do not inject data quality issues")
     a = p.parse_args()
     main(GenConfig(n_clients=a.clients, seed=a.seed, out_dir=a.out, inject_quality_issues=not a.clean))
 

@@ -1,7 +1,7 @@
 -- =====================================================================
--- 02. Слой RAW: таблицы для загрузки данных «как есть»
--- Ограничений нет специально: в сырых данных бывают дубли и ошибки,
--- и загрузка не должна падать. Проверки и очистка — на следующем шаге.
+-- 02. RAW layer: tables that receive the data "as is"
+-- There are deliberately no constraints: raw data contains duplicates and errors,
+-- and the load must not fail. Checks and cleaning happen in the next steps.
 -- =====================================================================
 DROP TABLE IF EXISTS raw.clients, raw.applications, raw.loans,
     raw.loan_monthly_snapshots, raw.card_transactions, raw.campaign_ab_test;

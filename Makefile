@@ -1,22 +1,25 @@
 PY ?= python
 
-.PHONY: install data sample db-up db-load test lint
+.PHONY: install data sample db-up db-load sql-analysis test lint
 
-install:   ## установить зависимости и пакет
+install:   ## install dependencies and the package
 	$(PY) -m pip install -r requirements.txt
 	$(PY) -m pip install -e .
 
-data:      ## сгенерировать синтетические данные в data/raw
+data:      ## generate synthetic data into data/raw
 	$(PY) -m bankanalytics.generate_data --clients 40000
 
-sample:    ## выгрузить небольшую выборку в data/sample
+sample:    ## export a small sample into data/sample
 	$(PY) -m bankanalytics.make_sample
 
-db-up:     ## запустить PostgreSQL в Docker
+db-up:     ## start PostgreSQL in Docker
 	docker compose up -d
 
-db-load:   ## загрузить данные в PostgreSQL: raw → очистка → core → проверки
+db-load:   ## load data into PostgreSQL: raw -> cleaning -> core -> checks
 	$(PY) -m bankanalytics.load_postgres
+
+sql-analysis:  ## stage 3: run SQL analysis, save results to reports/sql_results
+	$(PY) -m bankanalytics.run_sql_analysis
 
 test:
 	$(PY) -m pytest -q

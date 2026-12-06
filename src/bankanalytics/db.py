@@ -1,8 +1,8 @@
-"""Подключение к PostgreSQL.
+"""PostgreSQL connection.
 
-Параметры берутся из переменной окружения DATABASE_URL, например:
+Connection settings come from the DATABASE_URL environment variable, for example:
     postgresql://postgres:postgres@localhost:5432/bank
-Если переменная не задана, используется значение по умолчанию ниже.
+If the variable is not set, the default below is used.
 """
 from __future__ import annotations
 

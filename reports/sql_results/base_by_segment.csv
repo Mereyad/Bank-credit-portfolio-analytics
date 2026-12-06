@@ -1,0 +1,4 @@
+segment,clients,share_of_base_pct,avg_age,median_income,with_deposit_pct,borrowers_pct,avg_loans_per_client
+Mass,32695,81.7,39.9,54600,17.7,59.2,0.92
+Affluent,6887,17.2,41.4,139100,45.1,59.8,0.91
+Premium,418,1.0,42.4,290300,73.7,54.1,0.81

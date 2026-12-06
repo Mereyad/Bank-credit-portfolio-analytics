@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "bankanalytics"
 version = "0.1.0"
-description = "Анализ клиентской базы и кредитного портфеля банка: данные, SQL-витрины, риск-метрики, скоринг"
+description = "Retail bank customer base and credit portfolio analytics: data, SQL, segmentation, delinquency, A/B test, dashboards"
 requires-python = ">=3.10"
 
 [tool.setuptools.packages.find]

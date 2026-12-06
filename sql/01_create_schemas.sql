@@ -1,8 +1,8 @@
 -- =====================================================================
--- 01. Схемы базы данных
--- raw  — «сырые» данные как есть, без проверок (слой загрузки)
--- core — очищенные данные с типами, ключами и ограничениями
--- mart — аналитические витрины (появятся на этапах 3–5)
+-- 01. Database schemas
+-- raw  - source data as is, without checks (landing layer)
+-- core - cleaned data with types, keys and constraints
+-- mart - analytical tables for reports and dashboards (stages 3-5)
 -- =====================================================================
 CREATE SCHEMA IF NOT EXISTS raw;
 CREATE SCHEMA IF NOT EXISTS core;

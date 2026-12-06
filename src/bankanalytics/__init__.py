@@ -1,1 +1,1 @@
-"""bankanalytics — анализ клиентской базы и кредитного портфеля банка."""
+"""bankanalytics: retail bank customer base and credit portfolio analytics."""

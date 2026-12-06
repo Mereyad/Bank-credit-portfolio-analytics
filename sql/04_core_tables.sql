@@ -1,21 +1,21 @@
 -- =====================================================================
--- 03. Слой CORE: очищенные таблицы с типами, ключами и ограничениями
--- PRIMARY KEY  — уникальный идентификатор строки
--- FOREIGN KEY  — связь между таблицами (нельзя сослаться на несуществующую запись)
--- CHECK        — бизнес-правила (сумма > 0, балл БКИ от 300 до 850 и т.д.)
--- INDEX        — ускоряют JOIN и фильтры по датам
+-- 04. CORE layer: cleaned tables with types, keys and constraints
+-- PRIMARY KEY  - unique row identifier
+-- FOREIGN KEY  - link between tables (cannot reference a missing record)
+-- CHECK        - business rules (amount > 0, bureau score between 300 and 850, etc.)
+-- INDEX        - speed up JOINs and date filters
 -- =====================================================================
 DROP TABLE IF EXISTS core.ab_campaign, core.card_transactions, core.loan_snapshots,
     core.loans, core.applications, core.clients, core.dim_region, core.dim_calendar CASCADE;
 
--- ---------- Справочник регионов -------------------------------------
+-- ---------- Region dictionary ----------------------------------------
 CREATE TABLE core.dim_region (
     region_id         SMALLSERIAL PRIMARY KEY,
     region_name       TEXT NOT NULL UNIQUE,
     federal_district  TEXT NOT NULL
 );
 
--- ---------- Календарь (нужен для дашбордов и когорт) -----------------
+-- ---------- Calendar (used by cohorts and dashboards) -----------------
 CREATE TABLE core.dim_calendar (
     date_day      DATE PRIMARY KEY,
     year          SMALLINT NOT NULL,
@@ -24,16 +24,16 @@ CREATE TABLE core.dim_calendar (
     month_start   DATE NOT NULL,
     month_end     DATE NOT NULL,
     year_month    CHAR(7) NOT NULL,       -- '2026-06'
-    weekday       SMALLINT NOT NULL,      -- 1 = понедельник
+    weekday       SMALLINT NOT NULL,      -- 1 = Monday
     is_weekend    BOOLEAN NOT NULL
 );
 
--- ---------- Клиенты --------------------------------------------------
+-- ---------- Clients --------------------------------------------------
 CREATE TABLE core.clients (
     client_id               BIGINT PRIMARY KEY,
     registration_date       DATE NOT NULL,
     birth_date              DATE NOT NULL,
-    gender                  CHAR(1) NOT NULL CHECK (gender IN ('М', 'Ж')),
+    gender                  CHAR(1) NOT NULL CHECK (gender IN ('M', 'F')),
     region_id               SMALLINT NOT NULL REFERENCES core.dim_region (region_id),
     education               TEXT NOT NULL,
     marital_status          TEXT NOT NULL,
@@ -42,7 +42,7 @@ CREATE TABLE core.clients (
     industry                TEXT,
     work_experience_months  INTEGER CHECK (work_experience_months >= 0),
     monthly_income          NUMERIC(12, 2) CHECK (monthly_income > 0),
-    income_source           TEXT NOT NULL,   -- откуда взят доход: анкета / заявка / исправлена опечатка / нет данных
+    income_source           TEXT NOT NULL,   -- where the income comes from: profile / application / typo fixed / no data
     segment                 TEXT NOT NULL CHECK (segment IN ('Mass', 'Affluent', 'Premium')),
     acquisition_channel     TEXT NOT NULL,
     is_salary_client        BOOLEAN NOT NULL,
@@ -52,7 +52,7 @@ CREATE TABLE core.clients (
     CHECK (birth_date < registration_date)
 );
 
--- ---------- Кредитные заявки -----------------------------------------
+-- ---------- Loan applications ----------------------------------------
 CREATE TABLE core.applications (
     application_id          BIGINT PRIMARY KEY,
     client_id               BIGINT NOT NULL REFERENCES core.clients (client_id),
@@ -70,16 +70,16 @@ CREATE TABLE core.applications (
     bki_delinquencies_24m   SMALLINT NOT NULL CHECK (bki_delinquencies_24m >= 0),
     bki_inquiries_6m        SMALLINT NOT NULL CHECK (bki_inquiries_6m >= 0),
     n_prev_loans_bank       SMALLINT NOT NULL CHECK (n_prev_loans_bank >= 0),
-    decision                TEXT NOT NULL CHECK (decision IN ('Одобрено', 'Отказ')),
+    decision                TEXT NOT NULL CHECK (decision IN ('Approved', 'Rejected')),
     reject_reason           TEXT,
     is_issued               BOOLEAN NOT NULL,
-    CHECK (decision = 'Отказ' OR reject_reason IS NULL),
-    CHECK (NOT is_issued OR decision = 'Одобрено')
+    CHECK (decision = 'Rejected' OR reject_reason IS NULL),
+    CHECK (NOT is_issued OR decision = 'Approved')
 );
 CREATE INDEX ix_applications_client ON core.applications (client_id);
 CREATE INDEX ix_applications_date   ON core.applications (application_date);
 
--- ---------- Кредиты --------------------------------------------------
+-- ---------- Loans ----------------------------------------------------
 CREATE TABLE core.loans (
     loan_id                 BIGINT PRIMARY KEY,
     application_id          BIGINT NOT NULL UNIQUE REFERENCES core.applications (application_id),
@@ -105,10 +105,10 @@ CREATE INDEX ix_loans_client     ON core.loans (client_id);
 CREATE INDEX ix_loans_issue_date ON core.loans (issue_date);
 CREATE INDEX ix_loans_product    ON core.loans (product_type);
 
--- ---------- Помесячные срезы кредитов ---------------------------------
+-- ---------- Monthly loan snapshots -----------------------------------
 CREATE TABLE core.loan_snapshots (
     loan_id                 BIGINT NOT NULL REFERENCES core.loans (loan_id),
-    report_month            DATE NOT NULL,          -- последний день месяца
+    report_month            DATE NOT NULL,          -- last day of the month
     mob                     SMALLINT NOT NULL CHECK (mob >= 1),
     dpd                     SMALLINT NOT NULL CHECK (dpd >= 0),
     dpd_bucket              TEXT GENERATED ALWAYS AS (
@@ -126,7 +126,7 @@ CREATE TABLE core.loan_snapshots (
 );
 CREATE INDEX ix_snapshots_month ON core.loan_snapshots (report_month);
 
--- ---------- Карточные транзакции ---------------------------------------
+-- ---------- Card transactions ------------------------------------------
 CREATE TABLE core.card_transactions (
     txn_id          BIGINT PRIMARY KEY,
     client_id       BIGINT NOT NULL REFERENCES core.clients (client_id),
@@ -135,13 +135,13 @@ CREATE TABLE core.card_transactions (
     amount          NUMERIC(14, 2) NOT NULL,
     mcc_category    TEXT NOT NULL,
     channel         TEXT NOT NULL,
-    txn_type        TEXT NOT NULL CHECK (txn_type IN ('Покупка', 'Возврат', 'Снятие наличных', 'Перевод')),
-    CHECK ((txn_type = 'Возврат') = (amount < 0))
+    txn_type        TEXT NOT NULL CHECK (txn_type IN ('Purchase', 'Refund', 'Cash withdrawal', 'Transfer')),
+    CHECK ((txn_type = 'Refund') = (amount < 0))
 );
 CREATE INDEX ix_txn_client_date ON core.card_transactions (client_id, txn_datetime);
 CREATE INDEX ix_txn_date        ON core.card_transactions (txn_date);
 
--- ---------- A/B-тест кампании ------------------------------------------
+-- ---------- Campaign A/B test ------------------------------------------
 CREATE TABLE core.ab_campaign (
     client_id        BIGINT NOT NULL REFERENCES core.clients (client_id),
     campaign_id      TEXT NOT NULL,
@@ -154,13 +154,13 @@ CREATE TABLE core.ab_campaign (
     PRIMARY KEY (campaign_id, client_id)
 );
 
--- ---------- Описания таблиц (видны в DBeaver / pgAdmin) ----------------
-COMMENT ON TABLE core.clients           IS 'Клиенты банка (очищенные: без дублей, регионы и доходы исправлены)';
-COMMENT ON TABLE core.applications      IS 'Кредитные заявки и решения по ним';
-COMMENT ON TABLE core.loans             IS 'Выданные кредиты';
-COMMENT ON TABLE core.loan_snapshots    IS 'Помесячные срезы кредитов: остаток, дни просрочки (DPD), платежи';
-COMMENT ON TABLE core.card_transactions IS 'Транзакции по банковским картам (без дублей)';
-COMMENT ON TABLE core.ab_campaign       IS 'A/B-тест кампании по кредитным картам, март 2026';
-COMMENT ON COLUMN core.loan_snapshots.dpd IS 'Days past due — дней просрочки на конец месяца';
-COMMENT ON COLUMN core.loan_snapshots.mob IS 'Month on book — месяц жизни кредита';
-COMMENT ON COLUMN core.applications.dti   IS 'Debt-to-income — долговая нагрузка (ПДН) с учётом нового кредита';
+-- ---------- Table descriptions (visible in DBeaver / pgAdmin) ----------
+COMMENT ON TABLE core.clients           IS 'Bank clients (cleaned: no duplicates, regions and incomes fixed)';
+COMMENT ON TABLE core.applications      IS 'Loan applications and decisions';
+COMMENT ON TABLE core.loans             IS 'Issued loans';
+COMMENT ON TABLE core.loan_snapshots    IS 'Monthly loan snapshots: balance, days past due (DPD), payments';
+COMMENT ON TABLE core.card_transactions IS 'Card transactions (deduplicated)';
+COMMENT ON TABLE core.ab_campaign       IS 'Credit card campaign A/B test, March 2026';
+COMMENT ON COLUMN core.loan_snapshots.dpd IS 'Days past due at the end of the month';
+COMMENT ON COLUMN core.loan_snapshots.mob IS 'Month on book: loan age in months';
+COMMENT ON COLUMN core.applications.dti   IS 'Debt-to-income ratio including the new loan';

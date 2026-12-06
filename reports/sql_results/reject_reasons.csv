@@ -1,0 +1,25 @@
+product_type,reject_reason,rejections,share_in_product_pct
+Car loan,Low credit score,915,46.9
+Car loan,High debt burden (DTI),857,43.9
+Car loan,Negative credit history,100,5.1
+Car loan,Underwriter decision,78,4.0
+Consumer loan,High debt burden (DTI),2603,45.8
+Consumer loan,Low credit score,2041,35.9
+Consumer loan,Underwriter decision,555,9.8
+Consumer loan,Negative credit history,484,8.5
+Credit card,Low credit score,2175,65.8
+Credit card,Underwriter decision,550,16.6
+Credit card,Negative credit history,393,11.9
+Credit card,High debt burden (DTI),188,5.7
+Mortgage,Low credit score,1178,57.5
+Mortgage,High debt burden (DTI),776,37.9
+Mortgage,Negative credit history,76,3.7
+Mortgage,Underwriter decision,19,0.9
+POS loan,High debt burden (DTI),453,28.9
+POS loan,Underwriter decision,432,27.5
+POS loan,Low credit score,411,26.2
+POS loan,Negative credit history,274,17.5
+Refinancing,Low credit score,1039,61.4
+Refinancing,High debt burden (DTI),388,22.9
+Refinancing,Underwriter decision,133,7.9
+Refinancing,Negative credit history,132,7.8

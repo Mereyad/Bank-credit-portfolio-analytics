@@ -1,5 +1,5 @@
-# PostgreSQL в Docker: альтернатива установке PostgreSQL на компьютер.
-# Запуск:  docker compose up -d      Остановка:  docker compose down
+# PostgreSQL in Docker: an alternative to installing PostgreSQL locally.
+# Start:  docker compose up -d      Stop:  docker compose down
 services:
   postgres:
     image: postgres:16

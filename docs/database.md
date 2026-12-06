@@ -1,17 +1,17 @@
-# База данных PostgreSQL
+# PostgreSQL database
 
-## Архитектура: три слоя
+## Architecture: three layers
 
-| Схема | Назначение |
+| Schema | Purpose |
 |---|---|
-| `raw` | Данные «как есть» из источника. Без ограничений, чтобы загрузка не падала на грязных данных |
-| `core` | Очищенные данные: типы, первичные и внешние ключи, CHECK-ограничения, индексы |
-| `mart` | Аналитические витрины для отчётов и дашбордов (этапы 3–5) |
+| `raw` | Source data as is. No constraints, so the load never fails on dirty data |
+| `core` | Cleaned data: types, primary and foreign keys, CHECK constraints, indexes |
+| `mart` | Analytical tables for reports and dashboards (stages 3–5) |
 
-Такой подход (ELT: загрузить → очистить SQL-запросами) используется в корпоративных хранилищах данных:
-сырые данные всегда можно перепроверить, а очистка прозрачна и воспроизводима.
+This ELT approach (load first, then clean with SQL) is common in corporate data warehouses:
+the raw data can always be re-checked, and every cleaning step is transparent and reproducible.
 
-## ER-диаграмма слоя CORE
+## CORE layer ER diagram
 
 ```mermaid
 erDiagram
@@ -78,36 +78,37 @@ erDiagram
     }
 ```
 
-Отдельно есть календарь `core.dim_calendar` (каждый день 2019–2027 с годом, кварталом, месяцем),
-он пригодится для когорт и для дашборда в Tableau / Power BI.
+There is also a calendar table `core.dim_calendar` (every day of 2019–2027 with year, quarter, month)
+for cohorts and for the Tableau / Power BI dashboard.
 
-## SQL-скрипты (папка `sql/`)
+## SQL scripts (`sql/` folder)
 
-| Файл | Что делает |
+| File | What it does |
 |---|---|
-| `01_create_schemas.sql` | Создаёт схемы `raw`, `core`, `mart` |
-| `02_raw_tables.sql` | Таблицы для загрузки сырых данных |
-| `03_profile_raw.sql` | Профилирование: находит дубли, пропуски, выбросы, разное написание регионов |
-| `04_core_tables.sql` | Таблицы CORE с ключами, ограничениями, индексами и комментариями |
-| `05_transform_raw_to_core.sql` | Очистка и перенос данных из RAW в CORE |
-| `06_data_quality_checks.sql` | 11 автоматических проверок качества после загрузки |
+| `01_create_schemas.sql` | Creates the `raw`, `core` and `mart` schemas |
+| `02_raw_tables.sql` | Tables for loading the raw data |
+| `03_profile_raw.sql` | Profiling: finds duplicates, missing values, outliers, region spellings |
+| `04_core_tables.sql` | CORE tables with keys, constraints, indexes and comments |
+| `05_transform_raw_to_core.sql` | Cleans the data and moves it from RAW to CORE |
+| `06_data_quality_checks.sql` | 11 automated data quality checks after loading |
+| `analysis/*.sql` | Stage 3 analytical queries (see [sql_analysis.md](sql_analysis.md)) |
 
-## Что нашли и как исправили
+## Issues found and how they were fixed
 
-| Проблема в сырых данных | Сколько | Решение |
+| Raw data issue | Count | Fix |
 |---|---:|---|
-| Дубли клиентов | 150 | `ROW_NUMBER() OVER (PARTITION BY client_id)`, оставляем одну строку |
-| Разное написание регионов («г. Москва», «москва», «СПб»…) | ~800 | Справочник `dim_region` + таблица синонимов |
-| Пропуски образования | ~550 | Явная категория «Не указано» |
-| Пропуски дохода | ~960 | Берём доход из последней заявки клиента; если заявок нет, оставляем NULL |
-| Доход ×100 (опечатка) | ~75 | Сверка с доходом в заявке: если отличается в ~100 раз, берём доход из заявки |
-| Дубли транзакций (повторная загрузка) | ~5 300 | `DISTINCT ON (txn_id)` |
+| Duplicate clients | 150 | `ROW_NUMBER() OVER (PARTITION BY client_id)`, keep one row |
+| Different region spellings ("Moscow City", "moscow", "SPb", ...) | ~800 | `dim_region` dictionary + alias table |
+| Missing education | ~550 | Explicit category "Not specified" |
+| Missing income | ~960 | Take income from the client's latest application; if there is none, keep NULL |
+| Income ×100 (typo) | ~75 | Compare with application income: if ~100 times higher, use the application income |
+| Duplicate transactions (repeated load) | ~5,300 | `DISTINCT ON (txn_id)` |
 
-Откуда взят доход, видно в колонке `core.clients.income_source`, чтобы правка была прозрачной.
+The source of every income value is stored in `core.clients.income_source`, so the fix is transparent.
 
-## Как подключиться
+## How to connect
 
-Параметры подключения задаются переменной окружения `DATABASE_URL`
-(пример в `.env.example`). По умолчанию: `postgresql://postgres:postgres@localhost:5432/bank`.
+Connection settings come from the `DATABASE_URL` environment variable
+(see `.env.example`). Default: `postgresql://postgres:postgres@localhost:5432/bank`.
 
-Для просмотра таблиц удобно использовать DBeaver или pgAdmin.
+DBeaver or pgAdmin are convenient for browsing the tables.
